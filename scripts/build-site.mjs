@@ -40,6 +40,22 @@ const vars = {
 const fill = (s) => s.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
 
 fs.copyFileSync(path.join(root, 'build', 'korpu-web-viewer.html'), path.join(out, 'index.html'));
+fs.copyFileSync(path.join(root, 'build', 'korpu-web-host.html'), path.join(out, 'paylas.html'));
+
+// HTTP security headers (Netlify `_headers`). The pages carry their own script-hash CSP in a <meta>;
+// these add what a <meta> cannot: no framing (clickjacking), HTTPS-only, no referrer, locked-down browser features.
+const SEC = [
+  "Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
+  'Strict-Transport-Security: max-age=63072000; includeSubDomains; preload',
+  'X-Content-Type-Options: nosniff',
+  'X-Frame-Options: DENY',
+  'Referrer-Policy: no-referrer',
+  'Cross-Origin-Opener-Policy: same-origin',
+  'Cross-Origin-Resource-Policy: same-origin',
+  'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=(self), fullscreen=(self), screen-wake-lock=(self)',
+];
+const noStore = ['Cache-Control: no-cache'];
+fs.writeFileSync(path.join(out, '_headers'), `/*\n${[...SEC, ...noStore].map((l) => `  ${l}`).join('\n')}\n`);
 fs.writeFileSync(path.join(out, 'yukle.html'), fill(fs.readFileSync(path.join(root, 'src', 'site', 'yukle.html'), 'utf8')));
 fs.copyFileSync(path.join(root, 'docs', 'Təlimat.html'), path.join(out, 'telimat.html'));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');

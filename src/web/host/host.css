@@ -1,0 +1,42 @@
+/* Körpü — browser host page */
+body.h { min-height: 100vh; background: radial-gradient(1100px 520px at 50% -10%, rgba(91, 140, 255, .13), transparent 60%), var(--bg, #070a10); }
+.h-top { display: flex; align-items: center; gap: 18px; height: 60px; padding: 0 24px; border-bottom: 1px solid var(--line); background: rgba(7, 10, 16, .8); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 5; }
+.h-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; }
+.h-brand svg { width: 26px; height: 26px; }
+.h-top nav { margin-left: auto; display: flex; gap: 4px; }
+.h-top nav a { color: var(--text-2); text-decoration: none; padding: 7px 12px; border-radius: 9px; font-weight: 550; }
+.h-top nav a:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+.h-main { max-width: 640px; margin: 0 auto; padding: 40px 20px 60px; }
+.h-card { padding: 32px; }
+.h-card h1 { font: 750 30px/1.15 var(--font, system-ui); letter-spacing: -.015em; margin: 14px 0 12px; }
+.h-card h1 em { font-style: normal; background: linear-gradient(90deg, #7aa2ff, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.h-card p { color: var(--text-2); margin: 0 0 20px; }
+.h-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: rgba(91, 140, 255, .14); color: #7aa2ff; }
+.h-ico.warn { background: rgba(245, 184, 77, .14); color: #f5b84d; }
+.h-ico svg { width: 26px; height: 26px; }
+.h-list { color: var(--text-2); padding-left: 20px; margin: 0; line-height: 1.7; }
+.h-list li { margin-bottom: 8px; }
+.h-facts { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; }
+.h-facts li { display: flex; gap: 12px; color: var(--text-2); font-size: 14px; }
+.h-facts li > span { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .05); color: #7aa2ff; }
+.h-facts b { color: var(--text); }
+.h-live { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+.h-spacer { flex: 1; }
+.h-dot { width: 10px; height: 10px; border-radius: 50%; background: #f5b84d; box-shadow: 0 0 0 4px rgba(245, 184, 77, .18); }
+.h-dot.on { background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, .18); }
+.h-creds { display: grid; gap: 14px; margin-bottom: 18px; }
+.h-cred { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 16px 18px; border: 1px solid var(--line-2, rgba(255, 255, 255, .1)); border-radius: 14px; background: rgba(255, 255, 255, .025); }
+.h-cred .label { grid-column: 1 / -1; }
+.h-val { font: 700 30px/1.2 Consolas, "Cascadia Mono", monospace; letter-spacing: .06em; word-break: break-all; }
+.h-how { font-size: 14px; }
+.h-how b { color: var(--text); }
+.h-viewers { margin: 8px 0 18px; }
+.h-vlist { display: grid; gap: 8px; margin-top: 8px; }
+.h-empty { color: var(--muted, #6b7589); font-size: 14px; }
+.h-v { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-2, rgba(255, 255, 255, .1)); border-radius: 12px; }
+.h-v .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.h-v .s { color: var(--text-2); font-size: 12.5px; }
+.h-warn { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; margin: 0 !important; color: #f5b84d !important; }
+.h-warn span { flex: none; width: 18px; }
+.h-warn svg { width: 18px; height: 18px; }
+@media (max-width: 560px) { .h-card { padding: 22px; } .h-val { font-size: 24px; } .h-top nav a:not(:first-child) { display: none; } }

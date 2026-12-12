@@ -80,6 +80,19 @@ body.app .topbar button, body.app .topbar .tb-metrics, body.app .popover { -webk
 .tb-sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 6px; }
 .tb-actions .btn-sm { margin-left: 4px; }
 
+/* phones: a compact bar, buttons that need a keyboard/mouse are hidden, touch gestures are on the stage */
+.soft-kb { position: fixed; left: -9999px; bottom: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
+@media (max-width: 720px), (pointer: coarse) {
+  .topbar { gap: 6px; padding: 0 4px 0 8px; overflow-x: auto; scrollbar-width: none; }
+  .topbar::-webkit-scrollbar { display: none; }
+  .tb-code, .tb-metrics .sep, #tbFps, #bGame, #bAudio, #bFull, .tb-sep { display: none; }
+  .tb-title #tbName { max-width: 34vw; }
+  .tb-actions { flex: none; }
+  .tb-metrics { flex: none; white-space: nowrap; padding: 0 8px; }
+  .tb-actions .icon-btn { width: 40px; height: 40px; }
+  .popover { max-width: calc(100vw - 16px); }
+}
+
 /* fullscreen: floating auto-hiding bar */
 body.is-fs .topbar {
   position: fixed; top: 0; left: 50%; transform: translate(-50%, -120%); width: auto; max-width: calc(100vw - 24px);

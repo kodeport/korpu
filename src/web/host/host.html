@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' wss: ws: https:">
+  <meta name="color-scheme" content="dark">
+  <title>Körpü — Ekranı paylaş</title>
+  <link rel="stylesheet" href="../ui/base.css">
+  <link rel="stylesheet" href="host.css">
+</head>
+<body class="h">
+  <header class="h-top">
+    <a class="h-brand" href="index.html"><span id="hLogo"></span>Körpü</a>
+    <nav><a href="index.html">Qoşul</a><a href="yukle.html">Proqramı yüklə</a><a href="telimat.html">Təlimat</a></nav>
+  </header>
+
+  <main class="h-main">
+    <!-- not supported (phones' browsers cannot capture the screen) -->
+    <section class="card h-card" id="vUnsupported" hidden>
+      <div class="h-ico warn" data-icon="alert"></div>
+      <h1>Bu brauzer ekran paylaşmağı dəstəkləmir</h1>
+      <p>Telefon və planşet brauzerləri (Android Chrome, iPhone Safari) saytdan ekran tutmağa icazə vermir. Bu, brauzerlərin məhdudiyyətidir.</p>
+      <ul class="h-list">
+        <li><b>Telefondan kompüterə qoşula bilərsiniz</b> — <a href="index.html">Qoşul</a> səhifəsində kod və şifrəni yazın.</li>
+        <li><b>Kompüterin ekranını paylaşmaq üçün</b> Windows-da Edge/Chrome/Firefox ilə bu səhifəni açın və ya Körpü proqramını yükləyin.</li>
+        <li>Telefon ekranını paylaşmaq üçün ayrıca mobil tətbiq lazımdır (hələ hazır deyil).</li>
+      </ul>
+    </section>
+
+    <!-- idle -->
+    <section class="card h-card" id="vIdle" hidden>
+      <div class="h-ico" data-icon="monitor"></div>
+      <h1>Ekranınızı <em>quraşdırmadan</em> paylaşın</h1>
+      <p>Qeydiyyat yoxdur. Düyməyə basın, paylaşmaq istədiyiniz ekranı/pəncərəni seçin — sizə birdəfəlik kod və şifrə veriləcək. Başqa cihazda saytı açıb onları yazanlar ekranınızı görəcək.</p>
+      <button class="btn btn-primary btn-lg" id="bStart"><span data-icon="monitor"></span>Ekranı paylaşmağa başla</button>
+      <ul class="h-facts">
+        <li><span data-icon="shield"></span><div><b>Yalnız baxış.</b> Brauzerdən paylaşanda qarşı tərəf siçan/klaviaturanı idarə edə bilmir. Tam idarə üçün Körpü proqramını yükləyin.</div></li>
+        <li><span data-icon="lock"></span><div><b>Hər dəfə yeni kod və şifrə.</b> Səhifəni bağlayan kimi paylaşma bitir. Şifrəni bilmədən heç kim qoşula bilməz.</div></li>
+        <li><span data-icon="eye"></span><div><b>Nəzarət sizdədir.</b> Brauzer paylaşma zamanı daim göstərici çıxarır; istənilən vaxt “Dayandır” basa bilərsiniz.</div></li>
+      </ul>
+    </section>
+
+    <!-- sharing -->
+    <section class="card h-card" id="vLive" hidden>
+      <div class="h-live"><span class="h-dot" id="hDot"></span><b id="hStatus">Qoşulur…</b><span class="h-spacer"></span><button class="btn btn-sm btn-danger" id="bStop" data-icon="power">Dayandır</button></div>
+      <div class="h-creds">
+        <div class="h-cred"><span class="label">Cihaz kodu</span><div class="h-val mono" id="hCode">—</div><button class="btn btn-sm" id="bCopyCode" data-icon="link">Kopyala</button></div>
+        <div class="h-cred"><span class="label">Şifrə</span><div class="h-val mono" id="hPass">—</div><button class="btn btn-sm" id="bCopyPass" data-icon="link">Kopyala</button></div>
+      </div>
+      <p class="h-how">Başqa cihazda <b id="hOrigin">bu saytı</b> açın → <b>Qoşul</b> → kod və şifrəni yazın. Telefon, planşet və kompüter olar.</p>
+      <div class="h-viewers" id="hViewers"><span class="label">İndi baxanlar</span><div id="hViewerList" class="h-vlist"><div class="h-empty">Hələ heç kim qoşulmayıb.</div></div></div>
+      <p class="h-warn"><span data-icon="alert"></span>Bu səhifəni bağlamayın — bağlayanda paylaşma dayanır. Şifrəni yalnız etibar etdiyiniz adama verin.</p>
+    </section>
+  </main>
+
+  <script src="../core/util.js"></script>
+  <script src="../core/signal.js"></script>
+  <script src="../core/sdp.js"></script>
+  <script src="../core/files.js"></script>
+  <script src="../core/host.js"></script>
+  <script src="../ui/ui.js"></script>
+  <script src="host-ui.js"></script>
+</body>
+</html>

@@ -34,7 +34,7 @@
   }
   function randomDigits(n) { let s = String(1 + randomInt(9)); while (s.length < n) s += String(randomInt(10)); return s; }
   const PASS_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-  function randomPassword(n = 8) { let s = ''; for (let i = 0; i < n; i++) s += PASS_ALPHABET[randomInt(PASS_ALPHABET.length)]; return s; }
+  function randomPassword(n = 10) { let s = ''; for (let i = 0; i < n; i++) s += PASS_ALPHABET[randomInt(PASS_ALPHABET.length)]; return s; }
 
   const digitsOnly = (s) => String(s == null ? '' : s).replace(/\D+/g, '');
   /** "482913557" -> "482 913 557" */
@@ -94,7 +94,7 @@
   K.const = {
     APP: 'korpu',
     PROTO: 1,
-    VERSION: '1.0.2',
+    VERSION: '1.0.3',
     HOST_PREFIX: 'korpu-',
     VIEWER_PREFIX: 'korpu-v-',
     // Sent as a CANDIDATE when a viewer abandons an attempt (the public server drops LEAVE messages

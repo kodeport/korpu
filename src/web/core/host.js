@@ -9,7 +9,10 @@
  *   setClipboard(text)                        requestApproval({sid,name}): Promise<boolean>
  *   fileSink(session): sink (see files.js)
  *
- * HostService events: status(s), signal-error(e), sessions(list), session-start(s), session-end(s)
+ *   viewOnly (optional boolean property)      true when input cannot be injected (browser host)
+ *
+ * HostService events: status(s), signal-error(e), sessions(list), session-start(s), session-end(s),
+ *                     lockout({ms}) — 5 wrong passwords in a row, new attempts are refused for `ms`
  */
 (function (K) {
   'use strict';
@@ -181,7 +184,7 @@
         this.displays = await this.p.displays();
         const primary = this.displays.find((d) => d.primary) || this.displays[0];
         this.displayId = primary ? String(primary.id) : null;
-        this._send({ t: 'auth-ok', proof: hostProof, host: { name: this.p.deviceName(), v: K.const.VERSION }, displays: this.displays, display: this.displayId });
+        this._send({ t: 'auth-ok', proof: hostProof, host: { name: this.p.deviceName(), v: K.const.VERSION, viewOnly: !!this.p.viewOnly }, displays: this.displays, display: this.displayId });
         this._update();
         this.svc.emit('session-start', this);
         await this.applySecure();
@@ -453,9 +456,11 @@
     noteFail() {
       this.fails++;
       if (this.fails >= 5) {
-        this.lockUntil = Date.now() + this.lockMs;
+        const ms = this.lockMs;
+        this.lockUntil = Date.now() + ms;
         this.lockMs = Math.min(this.lockMs * 2, 15 * 60000);
         this.fails = 0;
+        this.emit('lockout', { ms });   // the owner is told: someone is guessing the password
       }
     }
     noteSuccess() { this.fails = 0; this.lockMs = 30000; }

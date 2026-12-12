@@ -241,6 +241,7 @@
     el.name.textContent = hostName;
     document.title = `${hostName} — Körpü`;
     renderDisplays();
+    if (info.host && info.host.viewOnly) ui.toast('Yalnız baxış', 'Bu cihaz brauzerdən paylaşılıb: ekranı görə bilərsiniz, amma siçan və klaviaturanı idarə edə bilməzsiniz. Tam idarə üçün Körpü proqramından istifadə edin.', { kind: 'warn', icon: 'shield', timeout: 9000 });
     if (reconnect) { clearTimeout(reconnect.timer); reconnect = null; ui.toast('Bağlantı bərpa olundu', null, { kind: 'ok', timeout: 2500 }); }
     if (APP) N.recentConnected(T.code, hostName).catch(() => {});
     else rememberWeb(hostName);
@@ -421,6 +422,7 @@
     else if (!moveTimer) moveTimer = setTimeout(flushMove, wait);
   }
   const onPointerMove = (e) => {
+    if (e.pointerType === 'touch') return;   // touches have their own gesture handler below
     if (!live()) return;
     syncMods(e);
     if (gameOn) { relX += e.movementX || 0; relY += e.movementY || 0; queueMove(); return; }
@@ -432,10 +434,12 @@
 
   const buttonsDown = new Set();
   el.layer.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { try { el.layer.setPointerCapture(e.pointerId); } catch { /* ignore */ } } });
+  let lastTouch = -1e9;   // time of the last touch event: browsers replay a tap as a mouse click, ignore that echo
   el.layer.addEventListener('mousedown', (e) => {
     e.preventDefault();
     el.layer.focus({ preventScroll: true });
     closePopovers();
+    if (performance.now() - lastTouch < 1000) return;
     if (!live() || e.button > 4) return;
     flushMove();
     syncMods(e);
@@ -454,6 +458,133 @@
   }, true);
   el.layer.addEventListener('auxclick', (e) => e.preventDefault());
   el.layer.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---- touch (phone / tablet) -------------------------------------------------------------------
+  // 1 finger: the pointer follows the finger · tap = left click · hold = press and drag
+  // 2 fingers: tap = right click · drag = scroll
+  const touches = new Map();             // pointerId -> { x, y }
+  let tg = null;                          // current gesture
+  const TAP_MS = 300, TAP_PX = 12, HOLD_MS = 420, SCROLL_K = 3;
+  const touchPos = (x, y) => norm({ clientX: x, clientY: y });
+  const centroid = () => {
+    let x = 0, y = 0;
+    for (const t of touches.values()) { x += t.x; y += t.y; }
+    return { x: x / touches.size, y: y / touches.size };
+  };
+  function endHold() { if (tg && tg.hold) { clearTimeout(tg.hold); tg.hold = 0; } }
+  function releaseTouchButton() {
+    if (tg && tg.dragging && live()) { const p = tg.last && touchPos(tg.last.x, tg.last.y); flushMove(); if (p) S.button(0, false, p[0], p[1]); else S.button(0, false); }
+    if (tg) tg.dragging = false;
+  }
+  el.layer.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    e.preventDefault();
+    lastTouch = performance.now();
+    closePopovers();
+    try { el.layer.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 1) {
+      tg = { kind: 'one', t0: performance.now(), x0: e.clientX, y0: e.clientY, last: { x: e.clientX, y: e.clientY }, moved: false, dragging: false, hold: 0 };
+      tg.hold = setTimeout(() => {
+        if (!tg || tg.kind !== 'one' || tg.moved || !live()) return;
+        tg.hold = 0; tg.dragging = true;
+        const p = touchPos(tg.last.x, tg.last.y);
+        if (p) { S.move(p[0], p[1]); S.button(0, true, p[0], p[1]); }
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, HOLD_MS);
+    } else if (touches.size === 2) {
+      endHold(); releaseTouchButton();
+      const c = centroid();
+      tg = { kind: 'two', t0: performance.now(), cx: c.x, cy: c.y, sx: c.x, sy: c.y, moved: false };
+    } else if (tg) { tg.kind = 'many'; }
+  });
+  el.layer.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch' || !touches.has(e.pointerId) || !tg) return;
+    e.preventDefault();
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!live()) return;
+    if (tg.kind === 'one') {
+      tg.last = { x: e.clientX, y: e.clientY };
+      if (!tg.moved && Math.hypot(e.clientX - tg.x0, e.clientY - tg.y0) > TAP_PX) { tg.moved = true; endHold(); }
+      if (tg.moved || tg.dragging) { const p = touchPos(e.clientX, e.clientY); if (p) { pendAbs = p; queueMove(); } }
+    } else if (tg.kind === 'two') {
+      const c = centroid();
+      if (!tg.moved && Math.hypot(c.x - tg.sx, c.y - tg.sy) > TAP_PX) tg.moved = true;
+      if (tg.moved) { S.wheel(-(c.x - tg.cx) * SCROLL_K, (c.y - tg.cy) * SCROLL_K); }   // finger up → content follows → scroll down
+      tg.cx = c.x; tg.cy = c.y;
+    }
+  });
+  function touchEnd(e) {
+    if (e.pointerType !== 'touch' || !touches.has(e.pointerId)) return;
+    e.preventDefault();
+    lastTouch = performance.now();
+    const cancelled = e.type === 'pointercancel';
+    if (tg && live() && !cancelled) {
+      const quick = performance.now() - tg.t0 < TAP_MS;
+      if (tg.kind === 'one' && !tg.moved && !tg.dragging && quick) {
+        const p = touchPos(e.clientX, e.clientY);
+        if (p) { S.move(p[0], p[1]); S.button(0, true, p[0], p[1]); S.button(0, false, p[0], p[1]); }
+      } else if (tg.kind === 'two' && !tg.moved && quick && !tg.done) {
+        const c = centroid(); const p = touchPos(c.x, c.y);
+        if (p) { S.button(2, true, p[0], p[1]); S.button(2, false, p[0], p[1]); }
+        tg.done = true;
+      }
+    }
+    if (tg && tg.kind === 'one') { endHold(); releaseTouchButton(); }
+    touches.delete(e.pointerId);
+    if (!touches.size) tg = null;
+  }
+  el.layer.addEventListener('pointerup', touchEnd);
+  el.layer.addEventListener('pointercancel', touchEnd);
+
+  // ---- on-screen keyboard (touch devices) -------------------------------------------------------
+  // Letters, digits and space go as key presses; everything else (punctuation, ə ğ ı ö ü ç ş …) is
+  // pasted through the clipboard, so it comes out right whatever keyboard layout the remote PC uses.
+  const soft = $('#softKb');
+  const COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (COARSE && soft) $('#bKb').hidden = false;
+  // Everything typed goes through one queue, so a paste (which needs the remote clipboard set first)
+  // can never be overtaken by the keys typed after it.
+  let typing = Promise.resolve();
+  const enqueue = (fn) => { typing = typing.then(() => (live() ? fn() : null)).catch(() => {}); };
+  const tap = (code, shift) => { if (shift) S.key('ShiftLeft', true); S.key(code, true); S.key(code, false); if (shift) S.key('ShiftLeft', false); };
+  const KEY_OF = (ch) => (/^[a-z]$/.test(ch) ? ['Key' + ch.toUpperCase(), false] : /^[A-Z]$/.test(ch) ? ['Key' + ch, true] : /^[0-9]$/.test(ch) ? ['Digit' + ch, false] : ch === ' ' ? ['Space', false] : null);
+  async function paste(text) {
+    S.sendClipboard(text);
+    await util.sleep(90);                     // the remote clipboard must hold the text before Ctrl+V
+    if (!live()) return;
+    S.key('ControlLeft', true); S.key('KeyV', true); S.key('KeyV', false); S.key('ControlLeft', false);
+    await util.sleep(60);                     // …and keep it until the paste has happened
+  }
+  function typeText(str) {
+    let run = '';
+    const flush = () => { if (run) { const t = run; run = ''; enqueue(() => paste(t)); } };
+    for (const ch of Array.from(str)) {
+      const k = KEY_OF(ch);
+      if (!k) { run += ch; continue; }
+      flush();
+      enqueue(() => tap(k[0], k[1]));
+    }
+    flush();
+  }
+  if (soft) {
+    $('#bKb').onclick = () => { if (!live()) return; closePopovers(); if (document.activeElement === soft) soft.blur(); else soft.focus(); };
+    soft.addEventListener('beforeinput', (e) => {
+      if (!live()) return;
+      e.preventDefault();
+      const t = e.inputType;
+      if (t === 'insertText' || t === 'insertCompositionText' || t === 'insertReplacementText') typeText(e.data || (e.dataTransfer && e.dataTransfer.getData('text')) || '');
+      else if (t === 'insertFromPaste') { const s = e.data || (e.dataTransfer && e.dataTransfer.getData('text')) || ''; if (s) enqueue(() => paste(s)); }
+      else if (t === 'deleteContentBackward') enqueue(() => tap('Backspace', false));
+      else if (t === 'deleteContentForward') enqueue(() => tap('Delete', false));
+      else if (t === 'insertLineBreak' || t === 'insertParagraph') enqueue(() => tap('Enter', false));
+    });
+    soft.addEventListener('keydown', (e) => {   // keys a soft keyboard sends as key events
+      if (!live()) return;
+      const map = { Enter: 'Enter', Backspace: 'Backspace', Tab: 'Tab', Escape: 'Escape', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', Delete: 'Delete' };
+      if (map[e.key]) { e.preventDefault(); enqueue(() => tap(map[e.key], false)); }
+    });
+  }
 
   // wheel: Windows units (120 per notch), + = up / right
   el.layer.addEventListener('wheel', (e) => {

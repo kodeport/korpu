@@ -83,6 +83,9 @@
     svc.on('session-start', (s) => {
       ui.toast('Yeni qoşulma', `${s.name} bu kompüterə qoşuldu.`, { kind: 'ok', icon: 'users', timeout: 5000 });
     });
+    svc.on('lockout', ({ ms }) => {
+      ui.toast('Şübhəli cəhdlər', `Ardıcıl 5 yanlış şifrə cəhdi oldu. Yeni cəhdlər ${Math.round(ms / 1000)} saniyə bloklandı. Tanımırsınızsa, Parametrlərdən şifrəni yeniləyin.`, { kind: 'warn', icon: 'shield', timeout: 12000 });
+    });
     svc.on('session-end', (s) => { ui.toast('Qoşulma bitdi', `${s.name} ayrıldı.`, { icon: 'logout', timeout: 3500 }); });
     function pushState() { N.hostState({ status: svc.status, sessions: svc.list() }); }
 

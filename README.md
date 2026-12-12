@@ -3,7 +3,7 @@
 Kompüterinizi kod və şifrə ilə paylaşın, istənilən yerdən brauzerlə və ya proqramla qoşulun. Vaxt limiti yoxdur.
 
 - İstifadəçi təlimatı: [docs/Təlimat.html](docs/Təlimat.html)
-- Sayt (`build/site`): **Qoşul** (brauzer görüntüləyicisi), **Yüklə** (Windows proqramı), **Təlimat**
+- Sayt: https://korpu-remote.netlify.app (`build/site`): **Qoşul** (brauzer görüntüləyicisi, telefonda toxunma ilə), **Paylaş** (quraşdırmadan, brauzerdən — yalnız baxış), **Yüklə** (Windows proqramı), **Təlimat**
 - Hazır fayllar: `release/`
 
 ## Quruluş
@@ -14,7 +14,8 @@ Kompüterinizi kod və şifrə ilə paylaşın, istənilən yerdən brauzerlə v
 | `src/main/injector.cs` + `injector.js` | Siçan/klaviatura idarəsi: PowerShell `Add-Type` ilə kompilyasiya olunan C# (`SendInput`, scan kodlar, PMv2 DPI). Həmçinin secure desktop (UAC/kilid ekranı) və administrator pəncərələrini aşkarlayır |
 | `src/main/agent.cs` + `agent.js` + `korpu-agent.ps1` + `system-setup.ps1` | **Tam rejim**: SYSTEM köməkçisi (planlaşdırılmış tapşırıq → istifadəçi sessiyasında agent). UAC sorğusunu və kilid ekranını görür/idarə edir, administrator pəncərələrinə giriş göndərir. Named pipe yalnız quraşdırılmış `Korpu.exe`-ni qəbul edir; skriptlər `C:\Program Files\Korpu Agent`-dən işləyir |
 | `src/web/core/` | Platformadan asılı olmayan nüvə: siqnal (PeerJS + iki MQTT ehtiyat kanalı, `SignalHub`), WebRTC host/viewer sessiyaları, autentifikasiya, fayl ötürmə |
-| `src/web/viewer/` | Qoşulma pəncərəsi — həm Electron-da (`?mode=app`), həm də brauzerdə işləyir |
+| `src/web/viewer/` | Qoşulma pəncərəsi — həm Electron-da (`?mode=app`), həm də brauzerdə işləyir; telefonda toxunma jestləri və ekran klaviaturası |
+| `src/web/host/` | Brauzerdən paylaşma səhifəsi (`paylas.html`): `getDisplayMedia` + eyni `HostService`, birdəfəlik kod/şifrə, yalnız baxış |
 | `src/app/` | Əsas pəncərə: Paylaş / Qoşul / Parametrlər + host platforması (ekran tutma, təsdiq, pano, fayllar, secure desktop kadrları) |
 | `src/site/` | Saytın yükləmə səhifəsi (şablon) |
 | `src/web/ui/` | Dizayn sistemi (CSS), ikonlar, toast/modal |
@@ -38,7 +39,7 @@ npm start            # Electron ilə işə sal (Smart App Control söndürülmü
 
 1. `package.json` və `src/web/core/util.js` (`VERSION`) versiyasını artırın, `npm run dist`.
 2. GitHub Release yaradın, ZIP-i **`Korpu-win-x64.zip`** adı ilə yükləyin — sayt həmişə `releases/latest/download/Korpu-win-x64.zip` ünvanına keçid verir.
-3. `npm run build:site -- --repo owner/name` və `build/site` məzmununu `gh-pages` budağına yayımlayın.
+3. `npm run build:site -- --repo kodeport/korpu` və `build/site` qovluğunu Netlify-a yükləyin (`_headers` təhlükəsizlik başlıqları daxildir).
 
 ## Test
 

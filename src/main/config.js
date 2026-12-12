@@ -10,7 +10,7 @@ let safeStorage = null;
 try { ({ safeStorage } = require('electron')); } catch { /* unit tests */ }
 
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-function randomPassword(n = 8) { let s = ''; for (let i = 0; i < n; i++) s += ALPHABET[crypto.randomInt(ALPHABET.length)]; return s; }
+function randomPassword(n = 10) { let s = ''; for (let i = 0; i < n; i++) s += ALPHABET[crypto.randomInt(ALPHABET.length)]; return s; }
 function randomCode() { let s = String(1 + crypto.randomInt(9)); while (s.length < 9) s += String(crypto.randomInt(10)); return s; }
 const digits = (s) => String(s == null ? '' : s).replace(/\D+/g, '');
 
