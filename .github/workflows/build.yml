@@ -59,7 +59,7 @@ jobs:
           KORPU_KEY_ALIAS: ${{ secrets.KORPU_KEY_ALIAS }}
         run: |
           if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/korpu.p12"
+            printf '%s' "$KS" | tr -d '\r\n\t ' | base64 -d > "$RUNNER_TEMP/korpu.p12"
             echo "KORPU_KEYSTORE=$RUNNER_TEMP/korpu.p12" >> "$GITHUB_ENV"
             # The alias stored in the file wins: a PKCS#12 made outside Java may name its key differently.
             found=$(keytool -list -keystore "$RUNNER_TEMP/korpu.p12" -storetype pkcs12 -storepass "$KORPU_KEYSTORE_PASSWORD" | awk -F, '/PrivateKeyEntry/ { print $1; exit }')
@@ -89,6 +89,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      # the lockfile does not flag electron's download script, so run it explicitly
+      - run: node node_modules/electron/install.js
       - run: npm run dist
       - name: Stable file names
         shell: pwsh
