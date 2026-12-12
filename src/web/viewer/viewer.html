@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' wss: ws: https:">
+  <meta name="color-scheme" content="dark">
+  <title>Körpü — Uzaq masaüstü</title>
+  <link rel="stylesheet" href="../ui/base.css">
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body class="v">
+
+  <!-- Browser mode: connect screen -->
+  <section id="connectScreen" class="cs" hidden>
+    <div class="cs-wrap">
+      <div class="cs-intro">
+        <div class="cs-brand" id="csBrand">Körpü</div>
+        <h1>Kompüterinizə <em>istənilən yerdən</em> qoşulun.</h1>
+        <p>Heç nə quraşdırmadan, birbaşa brauzerdən. Kodu və şifrəni daxil edin — vaxt limiti yoxdur.</p>
+        <div class="cs-feats">
+          <div class="cs-feat"><span data-icon="zap"></span><div><b>Aşağı gecikmə</b><span>Birbaşa P2P bağlantı, sıfır bufer, 60+ FPS.</span></div></div>
+          <div class="cs-feat"><span data-icon="shield"></span><div><b>Uçdan-uca şifrələnmiş</b><span>DTLS-SRTP və şifrə ilə qarşılıqlı yoxlama.</span></div></div>
+          <div class="cs-feat"><span data-icon="gamepad"></span><div><b>Oyun rejimi</b><span>Nisbi siçan hərəkəti, tam klaviatura, sistem səsi.</span></div></div>
+        </div>
+        <a class="cs-dl" id="csDownload" href="yukle.html" hidden><span data-icon="download"></span><div><b>Öz kompüterinizi paylaşın</b><span>Windows proqramını yükləyin — kod və şifrə alın.</span></div><span data-icon="arrowRight"></span></a>
+      </div>
+      <div class="card cs-card">
+        <h2>Uzaq kompüterə qoşul</h2>
+        <p class="sub">Kod və şifrə uzaq kompüterdəki Körpü pəncərəsində göstərilir.</p>
+        <form class="cs-form" id="csForm" autocomplete="off">
+          <div class="field">
+            <label class="label" for="csCode">Cihaz kodu</label>
+            <input class="input input-code" id="csCode" inputmode="numeric" placeholder="000 000 000" maxlength="11" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="label" for="csPass">Şifrə</label>
+            <div class="input-group">
+              <input class="input" id="csPass" type="password" placeholder="Şifrəni daxil edin" spellcheck="false">
+              <button type="button" class="icon-btn" id="csEye" data-icon="eye" aria-label="Şifrəni göstər"></button>
+            </div>
+          </div>
+          <div class="cs-row">
+            <label class="check"><input type="checkbox" id="csRemember" checked><span>Bu brauzerdə yadda saxla</span></label>
+            <button type="button" class="btn btn-ghost btn-sm" id="csSettings" data-icon="settings">Parametrlər</button>
+          </div>
+          <button class="btn btn-primary btn-lg btn-block" id="csGo" type="submit">Qoşul <span data-icon="arrowRight"></span></button>
+        </form>
+        <div class="cs-recent" id="csRecent" hidden>
+          <span class="label">Son qoşulmalar</span>
+          <div class="recent-list" id="csRecentList"></div>
+        </div>
+        <div class="cs-foot"><span data-icon="lock"></span>Bağlantı birbaşa iki cihaz arasında, şifrələnmiş şəkildə qurulur.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Session -->
+  <section id="session" class="sess" hidden>
+    <header class="topbar" id="topbar">
+      <div class="tb-left">
+        <span class="tb-logo" id="tbLogo"></span>
+        <div class="tb-title"><span id="tbName">Qoşulur…</span><span class="tb-code mono" id="tbCode"></span></div>
+        <button class="tb-metrics" id="tbMetrics" data-tip="Statistika"><span class="dot" id="tbDot"></span><span id="tbPing">— ms</span><span class="sep"></span><span id="tbFps">— fps</span></button>
+      </div>
+      <div class="tb-spacer"></div>
+      <div class="tb-actions">
+        <button class="icon-btn" id="bDisplays" data-icon="monitor" data-tip="Monitor seç" hidden></button>
+        <button class="icon-btn" id="bQuality" data-icon="sliders" data-tip="Keyfiyyət"></button>
+        <button class="icon-btn" id="bGame" data-icon="gamepad" data-tip="Oyun rejimi · Ctrl+Alt+Shift+G"></button>
+        <button class="icon-btn" id="bKeys" data-icon="keyboard" data-tip="Xüsusi düymələr"></button>
+        <span class="tb-sep"></span>
+        <button class="icon-btn" id="bClip" data-icon="clipboard" data-tip="Pano sinxronu"></button>
+        <button class="icon-btn" id="bAudio" data-icon="volume" data-tip="Səs · Ctrl+Alt+Shift+M"></button>
+        <button class="icon-btn" id="bFile" data-icon="upload" data-tip="Fayl göndər"></button>
+        <button class="icon-btn" id="bFull" data-icon="maximize" data-tip="Tam ekran · Ctrl+Alt+Shift+F" data-tip-pos="left"></button>
+        <span class="tb-sep"></span>
+        <button class="btn btn-sm btn-danger" id="bLeave" data-icon="power">Ayrıl</button>
+      </div>
+    </header>
+    <div class="fs-hint" id="fsHint"></div>
+    <main class="stage" id="stage">
+      <video id="video" autoplay playsinline muted disablepictureinpicture></video>
+      <audio id="audio" autoplay></audio>
+      <div class="input-layer cur-dot" id="layer" tabindex="0" aria-label="Uzaq ekran"></div>
+      <div class="stats" id="stats" hidden></div>
+      <div class="secure-banner" id="secBanner" hidden><span class="sb-ico" data-icon="shield"></span><div class="sb-main"><b id="secTitle"></b><span id="secText"></span></div></div>
+      <div class="overlay" id="overlay">
+        <div class="ov-card">
+          <div class="ov-visual" id="ovVisual"><div class="spinner"></div></div>
+          <h2 id="ovTitle">Qoşulur…</h2>
+          <p id="ovText">Bağlantı hazırlanır.</p>
+          <ol class="steps" id="ovSteps"><li>Server</li><li>Bağlantı</li><li>Təhlükəsizlik</li><li>Görüntü</li></ol>
+          <div class="ov-actions" id="ovActions"></div>
+        </div>
+      </div>
+      <div class="dropzone" id="dropzone" hidden><div class="dz-in"><span data-icon="upload"></span><b>Faylı buraxın</b><span>Uzaq kompüterin Yükləmələr\Körpü qovluğuna göndəriləcək</span></div></div>
+    </main>
+
+    <div class="popover" id="popQuality" hidden>
+      <div class="pop-title">Görüntü keyfiyyəti</div>
+      <div class="seg" id="qPreset"><button data-v="latency">Aşağı gecikmə</button><button data-v="balanced">Balans</button><button data-v="quality">Keyfiyyət</button></div>
+      <div class="pop-grid">
+        <label for="qFps">FPS</label>
+        <select class="input input-sm" id="qFps"><option value="0">Preset üzrə</option><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option><option value="144">144</option></select>
+        <label for="qRes">Ölçü</label>
+        <select class="input input-sm" id="qRes"><option value="">Preset üzrə</option><option value="auto">Ekranıma uyğun</option><option value="native">Orijinal</option><option value="1440">2560×1440</option><option value="1080">1920×1080</option><option value="720">1280×720</option></select>
+        <label for="qKbps">Bitreyt</label>
+        <select class="input input-sm" id="qKbps"><option value="0">Preset üzrə</option><option value="8000">8 Mbit/s</option><option value="15000">15 Mbit/s</option><option value="25000">25 Mbit/s</option><option value="40000">40 Mbit/s</option><option value="60000">60 Mbit/s</option><option value="100000">100 Mbit/s</option></select>
+        <label for="qCodec">Kodek</label>
+        <select class="input input-sm" id="qCodec"><option value="h264">H.264 (tövsiyə)</option><option value="av1">AV1</option><option value="vp9">VP9</option><option value="vp8">VP8</option></select>
+        <label>Kursor</label>
+        <div class="seg" id="qCursor"><button data-v="dot">Nöqtə</button><button data-v="arrow">Ox</button><button data-v="none">Gizli</button></div>
+      </div>
+      <p class="pop-note">Dəyişikliklər dərhal tətbiq olunur. Kodek dəyişəndə bağlantı 1–2 saniyəlik yenilənir.</p>
+    </div>
+
+    <div class="popover" id="popKeys" hidden>
+      <div class="pop-title">Xüsusi düymələr</div>
+      <div class="menu-list" id="keysList"></div>
+      <p class="pop-note">Tam ekranda sistem düymələri (Win, Alt+Tab) birbaşa uzaq kompüterə gedir.</p>
+    </div>
+
+    <div class="popover" id="popDisplays" hidden>
+      <div class="pop-title">Monitor</div>
+      <div class="menu-list" id="displaysList"></div>
+    </div>
+  </section>
+
+  <input type="file" id="filePick" multiple hidden>
+
+  <script src="../core/util.js"></script>
+  <script src="../core/signal.js"></script>
+  <script src="../core/sdp.js"></script>
+  <script src="../core/files.js"></script>
+  <script src="../core/viewer.js"></script>
+  <script src="../ui/ui.js"></script>
+  <script src="viewer-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# dependencies and local tools
+node_modules/
+.tools/
+
+# build output (rebuilt by npm run dist / build:site)
+# icons are rendered once in a browser (dev/icons.html) and kept in the repo
+build/*
+!build/icons/
+!build/korpu.ico
+release/
+
+# local dev / logs
+dev/logs/
+*.log
+.claude/

@@ -1,0 +1,22 @@
+{
+  "name": "korpu",
+  "productName": "Körpü",
+  "version": "1.0.2",
+  "description": "Körpü — aşağı gecikməli uzaq masaüstü",
+  "main": "src/main/main.js",
+  "author": "Körpü",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev:web": "node scripts/serve.mjs 5173",
+    "icons": "node scripts/make-icons.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "dist": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "resedit": "^3.1.1"
+  }
+}

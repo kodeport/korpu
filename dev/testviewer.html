@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><title>Körpü test viewer</title>
+<style>body{margin:0;background:#000;color:#ddd;font:13px Consolas,monospace}video{width:100%;max-height:70vh;background:#111;display:block}pre{margin:8px;white-space:pre-wrap}</style>
+</head><body>
+<video id="v" autoplay playsinline muted></video>
+<pre id="out"></pre>
+<script src="/src/web/core/util.js"></script>
+<script src="/src/web/core/signal.js"></script>
+<script src="/src/web/core/sdp.js"></script>
+<script src="/src/web/core/files.js"></script>
+<script src="/src/web/core/viewer.js"></script>
+<script>
+// Automated end-to-end check of ViewerSession against the test host. Results -> dev/logs/testviewer.log
+const q = new URLSearchParams(location.search);
+const out = document.getElementById('out');
+const lines = [];
+function log(...a) {
+  const s = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ');
+  console.log(s); lines.push(s); if (lines.length > 30) lines.shift(); out.textContent = lines.join('\n');
+  fetch('/__log?name=testviewer', { method: 'POST', body: s }).catch(() => {});
+}
+const v = document.getElementById('v');
+const t0 = performance.now();
+const ms = () => Math.round(performance.now() - t0) + 'ms';
+const vs = new Korpu.ViewerSession({
+  code: q.get('code') || '900000001', password: q.has('pw') ? q.get('pw') : 'test1234', name: 'Test Viewer',
+  signal: Korpu.const.DEFAULT_SIGNAL, iceServers: Korpu.iceServers(), codec: q.get('codec') || 'h264',
+  prefs: { fps: 60, kbps: 20000, maxW: 1920, maxH: 1080, hint: 'motion', deg: 'maintain-framerate', audio: true, clipboard: true },
+});
+window.vs = vs;
+vs.on('state', (s, i) => log(ms(), 'state', s, i || ''));
+vs.on('error', (e) => log(ms(), 'ERROR', e));
+vs.on('lost', (e) => log(ms(), 'LOST', e));
+vs.on('video', (track) => { v.srcObject = new MediaStream([track]); v.play().catch(() => {}); log(ms(), 'video track'); });
+v.addEventListener('loadeddata', () => log(ms(), 'FIRST FRAME', v.videoWidth + 'x' + v.videoHeight));
+vs.on('clipboard', (t) => log(ms(), 'clipboard from host:', t));
+vs.on('stream', (m) => log(ms(), 'stream info', m));
+vs.on('ready', async (info) => {
+  log(ms(), 'READY', info);
+  await Korpu.util.sleep(1500);
+  for (let i = 0; i <= 20; i++) { vs.move(i / 20, 0.5); await Korpu.util.sleep(8); }
+  vs.button(0, true, 0.25, 0.75); vs.button(0, false, 0.25, 0.75);
+  vs.wheel(0, 120); vs.key('KeyA', true); vs.key('KeyA', false); vs.key('ShiftLeft', true); vs.key('ShiftLeft', false);
+  vs.sendClipboard('viewer clipboard ✓');
+  vs.setPrefs({ kbps: 15000 });
+  const f = new File([new Uint8Array(300 * 1024).fill(7)], 'test-file.bin');
+  try { const r = await vs.sendFile(f).promise; log(ms(), 'file sent ok', r); } catch (e) { log(ms(), 'file send failed', e.message); }
+  if (q.get('display2') === '1') { vs.selectDisplay('2'); }
+});
+let statN = 0;
+vs.on('stats', (s, h) => { if (++statN % 3 === 0) log(ms(), 'stats', { fps: s.fps, w: s.w, h: s.h, kbps: Math.round(s.kbps || 0), codec: s.codec, dec: s.decoder, rtt: Math.round(s.rtt || 0), netRtt: s.netRtt, route: s.route, jb: s.jitterMs && +s.jitterMs.toFixed(1), loss: s.loss && +s.loss.toFixed(2) }, 'host', { enc: h.enc, fps: h.fps, w: h.w, h: h.h, kbps: h.kbps, qlr: h.qlr }); });
+vs.start();
+</script>
+</body></html>

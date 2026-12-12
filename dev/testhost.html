@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><title>Körpü test host</title>
+<style>body{margin:0;background:#111;color:#ddd;font:13px Consolas,monospace}canvas{width:640px;display:block}pre{margin:8px;white-space:pre-wrap}</style>
+</head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<pre id="out"></pre>
+<script src="/src/web/core/util.js"></script>
+<script src="/src/web/core/signal.js"></script>
+<script src="/src/web/core/sdp.js"></script>
+<script src="/src/web/core/files.js"></script>
+<script src="/src/web/core/host.js"></script>
+<script>
+// Test host: same HostService as the desktop app, but the "screen" is an animated canvas and
+// injected input is logged instead of sent to Windows. Telemetry goes to dev/logs/testhost.log.
+const q = new URLSearchParams(location.search);
+const code = q.get('code') || '900000001';
+const pw = q.get('pw') || 'test1234';
+const out = document.getElementById('out');
+const lines = [];
+function log(...a) {
+  const s = a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ');
+  console.log(s);
+  lines.push(s); if (lines.length > 40) lines.shift(); out.textContent = lines.join('\n');
+  fetch('/__log?name=testhost', { method: 'POST', body: s }).catch(() => {});
+}
+const c = document.getElementById('c');
+const g = c.getContext('2d');
+let lastInput = '—', cursor = { x: 0.5, y: 0.5 }, frame = 0;
+function draw() {
+  frame++;
+  const t = performance.now() / 1000;
+  const grd = g.createLinearGradient(0, 0, 1920, 1080);
+  grd.addColorStop(0, '#0b1020'); grd.addColorStop(1, '#1b1240');
+  g.fillStyle = grd; g.fillRect(0, 0, 1920, 1080);
+  g.fillStyle = '#5b8cff'; g.beginPath(); g.arc(960 + Math.cos(t * 1.7) * 600, 540 + Math.sin(t * 2.3) * 300, 70, 0, 7); g.fill();
+  g.fillStyle = '#e9edf5'; g.font = '600 64px Segoe UI, sans-serif'; g.fillText('Körpü test host', 80, 130);
+  g.font = '40px Consolas, monospace';
+  g.fillText(`frame ${frame}   ${new Date().toLocaleTimeString()}.${String(Date.now() % 1000).padStart(3, '0')}`, 80, 210);
+  g.fillText(`last input: ${lastInput}`, 80, 1000);
+  g.strokeStyle = '#34d399'; g.lineWidth = 4; g.beginPath(); g.arc(cursor.x * 1919, cursor.y * 1079, 18, 0, 7); g.stroke();
+}
+setInterval(draw, 1000 / 60);
+let moveCount = 0;
+const platform = {
+  deviceName: () => 'Test Host PC',
+  settings: () => ({ allowApproval: true, shareAudio: false }),
+  password: async () => pw,
+  displays: async () => [{ id: '1', name: 'Monitor 1', width: 1920, height: 1080, primary: true }, { id: '2', name: 'Monitor 2', width: 1280, height: 720, primary: false }],
+  capture: async (displayId, opts) => { log('capture', displayId, opts); return c.captureStream(opts.fps || 60); },
+  inject: (a, displayId) => {
+    if (a[0] === 'm') { cursor = { x: a[1], y: a[2] }; if (++moveCount % 25 === 1) log('input', a, 'd=' + displayId, '#' + moveCount); return; }
+    lastInput = JSON.stringify(a); log('input', a, 'd=' + displayId);
+  },
+  releaseInput: () => log('releaseInput'),
+  setClipboard: (t) => log('clipboard <-', t),
+  requestApproval: async (info) => { log('approval requested', info); return q.get('approve') !== '0'; },
+  fileSink: () => ({
+    begin: async (meta) => { log('file begin', meta); return { meta, n: 0 }; },
+    chunk: (h, u8) => { h.n += u8.byteLength; },
+    end: async (h) => { log('file end', h.meta.name, h.n, 'bytes'); return { path: 'C:/test/' + h.meta.name }; },
+    abort: (h) => log('file abort', h && h.meta),
+  }),
+};
+const svc = new Korpu.HostService(platform);
+svc.on('status', (s) => log('status', s));
+svc.on('signal-error', (e) => log('signal-error', e));
+svc.on('sessions', (l) => log('sessions', l.map((s) => `${s.name}:${s.state}:${s.route}`).join(', ')));
+svc.on('session-start', (s) => { log('session-start', s.name, s.prefs); setTimeout(() => s.sendClipboard('host clipboard test ✓'), 1500); });
+svc.on('session-end', (s) => log('session-end', s.name));
+svc.start({ code, token: 'tok' + code, signal: Korpu.const.DEFAULT_SIGNAL, iceServers: Korpu.iceServers() });
+log('test host starting, code', code);
+</script>
+</body></html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Körpü — İstifadə təlimatı</title>
+<style>
+  :root { --bg:#0a0d13; --panel:#121822; --panel2:#171e2a; --line:#212a39; --text:#e8ecf4; --text2:#b3bccc; --muted:#7f8a9e; --accent:#5b8cff; --accent2:#7b5cff; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 48px 28px 80px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .logo { width: 52px; height: 52px; }
+  h1 { font: 700 34px/1.15 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 0; letter-spacing: -.015em; }
+  .lead { color: var(--text2); font-size: 16.5px; margin: 14px 0 30px; max-width: 700px; }
+  h2 { font: 650 22px "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 46px 0 14px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
+  h2 .n { width: 32px; height: 32px; border-radius: 10px; display: inline-grid; place-items: center; font-size: 15px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; flex: none; }
+  h3 { font-size: 16.5px; margin: 26px 0 8px; }
+  p, li { color: var(--text2); }
+  b, strong { color: var(--text); }
+  code, kbd, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13.5px; }
+  kbd { background: var(--panel2); border: 1px solid #2a3446; border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; color: var(--text); white-space: nowrap; }
+  code { background: var(--panel2); border-radius: 5px; padding: 1px 6px; color: #cfe0ff; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card b { display: block; margin-bottom: 4px; }
+  .card span { color: var(--muted); font-size: 14px; }
+  .card .file { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; color: #cfe0ff; display: block; margin-bottom: 8px; word-break: break-all; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 14px 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 2px 0 14px 46px; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--panel2); border: 1px solid #2a3446; color: var(--text); font-weight: 650; font-size: 14px; }
+  .note { border-radius: 12px; padding: 14px 16px 14px 18px; margin: 16px 0; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); }
+  .note.warn { border-left-color: var(--warn); }
+  .note.ok { border-left-color: var(--ok); }
+  .note p { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 650; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; }
+  td:first-child { color: var(--text); white-space: nowrap; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .toc a { color: var(--text2); text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; }
+  .toc a:hover { color: var(--text); border-color: #36425a; }
+  footer { margin-top: 60px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#kg)"/><path d="M14 42 Q32 16 50 42" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M11 43.5h42" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M23 33.6v9.9M32 29v14.5M41 33.6v9.9" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".92"/></svg>
+    <h1>Körpü — istifadə təlimatı</h1>
+  </header>
+  <p class="lead">Körpü evdəki güclü masaüstü kompüterinizi işdəki notbukdan, aşağı gecikmə ilə idarə etməyiniz üçün hazırlanıb. <b>Paylaş</b> bölməsi sabit kod və şifrə göstərir, <b>Qoşul</b> bölməsi isə həmin kodla başqa kompüterə qoşulur. Vaxt limiti yoxdur — istədiyiniz an qoşulub ayrıla bilərsiniz.</p>
+
+  <nav class="toc">
+    <a href="#fayllar">Fayllar</a><a href="#masaustu">Masaüstündə quraşdırma</a><a href="#tam">Tam rejim</a><a href="#notbuk">Notbukdan qoşulma</a><a href="#idare">İdarəetmə</a><a href="#keyfiyyet">Keyfiyyət</a><a href="#uzaq">Uzaq iş üçün tövsiyələr</a><a href="#tehlukesizlik">Təhlükəsizlik</a><a href="#problemler">Problemlər</a><a href="#yenile">Yeniləmə</a>
+  </nav>
+
+  <h2 id="fayllar"><span class="n">1</span>Fayllar</h2>
+  <div class="grid">
+    <div class="card"><span class="file">Korpu-1.0.2-win-x64.zip</span><b>Masaüstü proqramı</b><span>Paylaşılan kompüterə quraşdırılır (notbuk və ya PC fərq etmir). Saytın <b>Yüklə</b> səhifəsindən də endirilir.</span></div>
+    <div class="card"><span class="file">Korpu-Web-Viewer.html</span><b>Brauzer görüntüləyicisi</b><span>Saytın <b>Qoşul</b> səhifəsinin eynisi, tək fayl halında — internetdə sayt açılmasa, Edge/Chrome ilə açın.</span></div>
+    <div class="card"><span class="file">Təlimat.html</span><b>Bu təlimat</b><span>ZIP-in içində də var (<code>Telimat.html</code>).</span></div>
+  </div>
+
+  <h2 id="masaustu"><span class="n">2</span>Masaüstü kompüterdə quraşdırma</h2>
+  <ol class="steps">
+    <li><b>ZIP-i kompüterə köçürün</b> (USB, bulud, e-poçt) və üzərinə sağ klik → <b>Extract All / Hamısını çıxar</b>.</li>
+    <li><b>Korpu</b> qovluğunda <code>Korpu.exe</code>-ni açın.
+      <div class="note warn">
+        <p><b>“Windows protected your PC” (SmartScreen)</b> pəncərəsi çıxa bilər, çünki proqramın rəqəmsal imzası (pullu kod-imza sertifikatı) yoxdur. <b>More info → Run anyway</b> basın. Bu, yalnız ilk açılışda olur.</p>
+        <p><b>“Smart App Control blocked…”</b> mesajı çıxarsa, Windows-un <i>Smart App Control</i> funksiyası imzasız proqramların hamısını bloklayır (oyun mühərriklərinin yığdığı test build-ləri də daxil olmaqla). Onu söndürmək sizin qərarınızdır: <i>Windows Security → App &amp; browser control → Smart App Control settings → Off</i>. Diqqət: söndürüldükdən sonra Windows yenidən quraşdırılmadan geri açmaq olmur; antivirus (Microsoft Defender) isə işləməyə davam edir.</p>
+      </div>
+    </li>
+    <li>Açılan pəncərənin yuxarısında <b>“Körpü hələ quraşdırılmayıb” → Quraşdır</b> düyməsini basın. Proqram <code>%LOCALAPPDATA%\Programs\Korpu</code> qovluğuna köçürülür, İş masasında və Start menyusunda qısayol yaranır və <b>Windows açılanda avtomatik başlayır</b>. Administrator hüququ tələb olunmur.</li>
+    <li>Windows Firewall “some features of this app” soruşarsa, <b>Allow access</b> basın (birbaşa P2P bağlantı üçün).</li>
+    <li><b>Paylaş</b> səhifəsində <b>9 rəqəmli cihaz kodunu</b> və <b>şifrəni</b> qeyd edin. Kod həmişə sabitdir; şifrəni <i>göz</i> ikonuyla görə, <i>qələm</i> ikonuyla öz şifrənizlə əvəz edə bilərsiniz.</li>
+  </ol>
+  <div class="note ok"><p>Pəncərəni bağlasanız proqram <b>tray-də (saatın yanında) işləməyə davam edir</b> və paylaşım aktiv qalır. Proqram açıq olduqca istənilən vaxt qoşula bilərsiniz — bağlantı üç müstəqil siqnal kanalı ilə qurulur, biri işləməsə digəri işləyir. Tam çıxmaq üçün tray ikonuna sağ klik → <b>Çıxış</b>.</p></div>
+
+  <h2 id="tam"><span class="n">★</span>Tam rejim — icazə pəncərələri və kilid ekranı</h2>
+  <p>Windows UAC icazə sorğusunu (“Bu tətbiqə dəyişiklik etməyə icazə verirsinizmi?”), kilid ekranını və administrator proqramlarını qorunan “secure desktop”da göstərir — adi proqramlar onları görə və idarə edə bilmir. <b>Tam rejim</b> bunun üçün kiçik sistem köməkçisi quraşdırır.</p>
+  <ol class="steps">
+    <li>Paylaşılan kompüterdə: <b>Parametrlər → Tam rejim → Aktivləşdir</b>.</li>
+    <li>Windows icazə soruşacaq — <b>Bəli</b>. Bir neçə saniyədən sonra status <b>Aktivdir</b> olur. Bu, yalnız bir dəfə edilir; kompüter yenidən başlasa da avtomatik işləyir.</li>
+    <li>Bundan sonra uzaqdan UAC pəncərəsini görüb <b>Bəli/Xeyr</b> basa, kilid ekranında şifrə yaza və administrator pəncərələrini idarə edə bilərsiniz. Belə ekran açılanda görüntüləyicinin yuxarısında bildiriş görünür.</li>
+  </ol>
+  <div class="note"><p>Tam rejim olmadan belə ekran açılanda görüntü dayanır və görüntüləyici bunun səbəbini yazır. Söndürmək üçün: <b>Parametrlər → Tam rejim → Söndür</b> (proqram silinəndə də avtomatik silinir).</p></div>
+
+  <h2 id="notbuk"><span class="n">3</span>Notbukdan qoşulma</h2>
+  <h3>A) Brauzerlə (tövsiyə olunur, iş notbukları üçün)</h3>
+  <ol class="steps">
+    <li>Körpü saytını açın (<b>Qoşul</b> səhifəsi). İnternetdə sayt açılmasa, <code>Korpu-Web-Viewer.html</code> faylını notbuka köçürüb Edge/Chrome ilə açın — eyni şeydir.</li>
+    <li>Cihaz kodunu və şifrəni yazın → <b>Qoşul</b>. “Bu brauzerdə yadda saxla” işarəlidirsə, kod və şifrə yadda qalır: <b>Ayrıl</b> basıb çıxsanız da, səhifəni bağlayıb yenidən açsanız da bir kliklə yenidən qoşulursunuz.</li>
+    <li>İlk qoşulmada brauzer <b>pano (clipboard) icazəsi</b> soruşacaq — <b>Allow / İcazə ver</b> seçin ki, kopyaladığınız mətn iki tərəf arasında ötürülsün.</li>
+  </ol>
+  <p>Fayl göndərmə, səs, tam ekran, oyun rejimi, çox monitor — hamısı brauzerdə də işləyir.</p>
+  <h3>B) Proqramla</h3>
+  <p>Notbukda proqram quraşdırmaq mümkündürsə, Körpü-nü orada da quraşdırıb <b>Qoşul</b> bölməsindən istifadə edə bilərsiniz. Bu halda <kbd>Ctrl</kbd>+<kbd>W</kbd> kimi brauzerin özünə məxsus düymələr də uzaq kompüterə gedir.</p>
+
+  <h2 id="idare"><span class="n">4</span>İdarəetmə</h2>
+  <p>Sessiya pəncərəsinin yuxarı panelində:</p>
+  <table>
+    <tr><th>Düymə</th><th>Nə edir</th></tr>
+    <tr><td>Ping / FPS</td><td>Klikləyəndə ətraflı statistika: gecikmə, bitreyt, kodek, paket itkisi, uzaq kompüterin GPU enkoderi.</td></tr>
+    <tr><td>Monitor</td><td>Uzaq kompüterdə bir neçə monitor varsa, hansını görmək istədiyinizi seçin.</td></tr>
+    <tr><td>Keyfiyyət</td><td>Rejim (Aşağı gecikmə / Balans / Keyfiyyət), FPS, ölçü, bitreyt, kodek, yerli kursor.</td></tr>
+    <tr><td>Oyun rejimi</td><td>Siçanı kilidləyir və <b>nisbi hərəkət</b> göndərir — Unity/Unreal viewport-unda sağ düymə ilə kameranı fırlatmaq, oyunları test etmək üçün.</td></tr>
+    <tr><td>Xüsusi düymələr</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>, <kbd>Win</kbd>, <kbd>Win</kbd>+<kbd>D</kbd>, <kbd>Alt</kbd>+<kbd>Tab</kbd>, <kbd>Alt</kbd>+<kbd>F4</kbd>, ekran şəkli və s.</td></tr>
+    <tr><td>Pano</td><td>Mətn panosunun iki tərəfli sinxronunu açır/bağlayır.</td></tr>
+    <tr><td>Səs</td><td>Uzaq kompüterin səsini (oyun, video) açır/susdurur.</td></tr>
+    <tr><td>Fayl göndər</td><td>Faylı uzaq kompüterə göndərir. Faylı pəncərəyə <b>sürükləyib buraxmaq</b> da olar. Fayllar uzaq kompüterdə <code>Yükləmələr\Körpü</code> qovluğuna düşür.</td></tr>
+    <tr><td>Tam ekran</td><td>Tam ekranda <kbd>Win</kbd>, <kbd>Alt</kbd>+<kbd>Tab</kbd>, <kbd>Esc</kbd> də uzaq kompüterə gedir. Panel üçün siçanı ekranın yuxarı ortasına aparın.</td></tr>
+    <tr><td>Ayrıl</td><td>Bağlantını bitirir.</td></tr>
+  </table>
+  <h3>Qısayollar</h3>
+  <table>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td><td>Tam ekran</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td>Oyun rejimi (siçan kilidi) — çıxmaq üçün də</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Statistika paneli</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td><td>Səsi aç/sustur</td></tr>
+  </table>
+  <p>Uzaq kompüterdən notbuka fayl göndərmək üçün: masaüstündəki Körpü pəncərəsində, <b>Aktiv qoşulmalar</b> siyahısında <i>yükləmə</i> ikonuna klikləyin.</p>
+  <p>Bağlantı kəsilərsə (Wi-Fi, internet, uzaq kompüter yenidən başladı), görüntüləyici <b>özü avtomatik yenidən qoşulur</b> — limitsiz, siz dayandırana qədər.</p>
+
+  <h2 id="keyfiyyet"><span class="n">5</span>Keyfiyyət və gecikmə</h2>
+  <ul>
+    <li><b>Balans</b> (standart) — 60 FPS, ekranınızın ölçüsündə görüntü, 35 Mbit/s-ə qədər. Gündəlik iş və redaktor üçün idealdır.</li>
+    <li><b>Aşağı gecikmə</b> — zəif və ya dəyişkən internetdə; görüntü keyfiyyəti azalanda belə kadr sürəti qorunur.</li>
+    <li><b>Keyfiyyət</b> — orijinal ölçü (məs. 2560×1440) və 60 Mbit/s-ə qədər; mətn və teksturalar maksimum kəskin.</li>
+  </ul>
+  <p>Görüntü uzaq kompüterin <b>GPU-su ilə (H.264)</b> kodlanır, qəbul edən tərəfdə bufer sıfıra endirilib. Ən yaxşı nəticə üçün masaüstünü kabellə (Ethernet), notbuku 5 GHz Wi-Fi və ya kabellə qoşun. Statistika panelində <b>Marşrut: Birbaşa P2P</b> görünürsə, bağlantı heç bir serverdən keçmir.</p>
+
+  <h2 id="uzaq"><span class="n">6</span>Evdə kimsə olmadan işləmək üçün tövsiyələr</h2>
+  <ul>
+    <li><b>Parametrlər → Windows ilə birlikdə başlat</b> və <b>Kompüteri oyaq saxla</b> açıq qalsın (standart olaraq açıqdır). Paylaşım aktiv olduqca kompüter yuxu rejiminə keçmir. Monitoru söndürmək olar.</li>
+    <li><b>Tam rejimi aktivləşdirin</b> (yuxarıdakı bölmə). Onda kompüter kilidlənsə (<kbd>Win</kbd>+<kbd>L</kbd>) və ya UAC sorğusu çıxsa da, uzaqdan görüb idarə edə bilərsiniz.</li>
+    <li>Kompüter yenidən başlasa (məs. Windows Update), Körpü yalnız Windows-a <b>daxil olduqdan sonra</b> işə düşür. Windows-un avtomatik daxilolma funksiyası bunu həll edir, amma kompüterə fiziki çıxışı olan hər kəs də daxil ola bilər — qərar sizindir. Alternativ: Windows Update-də “aktiv saatlar”ı iş saatlarınıza uyğun qurun.</li>
+    <li><b>Administrator pəncərələri</b> (bəzi quraşdırıcılar, Tapşırıq meneceri) də Tam rejimdə idarə olunur.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Del</kbd> Windows tərəfindən qorunur və uzaqdan göndərilə bilmir; əvəzinə <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> (Xüsusi düymələr menyusu) istifadə edin.</li>
+  </ul>
+
+  <h2 id="tehlukesizlik"><span class="n">7</span>Təhlükəsizlik</h2>
+  <ul>
+    <li>Görüntü, səs, klaviatura və fayllar <b>uçdan-uca şifrələnir</b> (WebRTC DTLS-SRTP) və adətən birbaşa iki kompüter arasında gedir.</li>
+    <li><b>Şifrə şəbəkəyə göndərilmir.</b> Hər iki tərəf bir-birini şifrədən törədilən açarla (PBKDF2, 120 000 iterasiya) yoxlayır və bu yoxlama konkret şifrələnmiş kanala bağlanır — araya girən server və ya üçüncü şəxs bağlantını ələ keçirə bilməz.</li>
+    <li>Ard-arda 5 yanlış şifrə → qoşulma müvəqqəti bloklanır (30 saniyədən 15 dəqiqəyə qədər artır).</li>
+    <li>Şifrəsiz qoşulma yalnız masaüstündə “İcazə ver” basılsa mümkündür; 30 saniyə cavab olmasa avtomatik rədd edilir (gözləyərkən görüntüləyicidə şifrəni yazıb dərhal qoşulmaq olar). Bu funksiyanı Parametrlərdən söndürə bilərsiniz.</li>
+    <li>Kimin qoşulduğu <b>Paylaş</b> səhifəsində və Windows bildirişində görünür; <b>Ayır</b> düyməsi ilə dərhal kəsə bilərsiniz.</li>
+    <li>Bağlantı qurulması üçün üç açıq siqnal kanalı paralel işləyir: PeerJS (<code>0.peerjs.com</code>) və iki MQTT broker (EMQX, HiveMQ). Onlar yalnız bağlantı qurma mesajlarını ötürür (MQTT kanallarında bu mesajlar da cihaz kodundan törədilən açarla şifrələnir); ekran, səs və klaviatura məlumatı heç bir serverdən keçmir.</li>
+    <li>Tam rejimin sistem köməkçisi administratorların dəyişə bildiyi <code>C:\Program Files\Korpu Agent</code> qovluğundan işləyir və yalnız quraşdırıldığı Körpü proqramının əmrlərini qəbul edir.</li>
+  </ul>
+
+  <h2 id="problemler"><span class="n">8</span>Problemlər və həllər</h2>
+  <table>
+    <tr><th>Mesaj</th><th>Səbəb və həll</th></tr>
+    <tr><td>Kompüter tapılmadı</td><td>Masaüstü söndürülüb, yuxudadır, Windows-a daxil olunmayıb və ya Körpü-də paylaşım söndürülüb. Kodu yoxlayın.</td></tr>
+    <tr><td>Serverə qoşulmaq olmadı</td><td>İnternet yoxdur və ya şəbəkə WebSocket bağlantılarını bloklayır.</td></tr>
+    <tr><td>Birbaşa bağlantı qurulmadı</td><td>Şəbəkələrdən biri (adətən korporativ) P2P-yə icazə vermir. <b>Parametrlər → Şəbəkə</b> bölməsinə TURN server əlavə edin (hər iki tərəfdə eyni). Cloudflare, Metered, Twilio kimi xidmətlər və ya öz coturn serveriniz.</td></tr>
+    <tr><td>Şifrə yanlışdır</td><td>Masaüstündəki Körpü pəncərəsində şifrəni yoxlayın (göz ikonu). Şifrə dəyişdirilibsə, yenisini yazın.</td></tr>
+    <tr><td>Uzaq kompüterdə icazə pəncərəsi açıqdır</td><td>UAC sorğusu və ya kilid ekranı açıqdır. Görmək və idarə etmək üçün uzaq kompüterdə <b>Tam rejim</b>i aktivləşdirin.</td></tr>
+    <tr><td>Təsdiq alınmadı</td><td>Şifrəsiz qoşuldunuz, amma uzaq kompüterdə heç kim “İcazə ver” basmadı. Şifrəni yazıb qoşulun.</td></tr>
+    <tr><td>Siçan/klaviatura işləmir</td><td>Aktiv pəncərə administrator hüquqludur → <b>Tam rejim</b>i aktivləşdirin. Parametrlər → Sistem → “Giriş idarəsi: Hazırdır” olmalıdır.</td></tr>
+    <tr><td>Səs gəlmir</td><td>Səs düyməsini yoxlayın; masaüstündə <b>Parametrlər → Sistem səsini paylaş</b> açıq olmalıdır.</td></tr>
+    <tr><td>Pano işləmir (brauzer)</td><td>Ünvan sətrindəki kilid ikonundan “Clipboard” icazəsini verin.</td></tr>
+  </table>
+  <p>Ətraflı jurnal: <b>Parametrlər → Sistem → Jurnallar</b>.</p>
+
+  <h2 id="yenile"><span class="n">9</span>Yeniləmə və silmə</h2>
+  <ul>
+    <li><b>Yeniləmə:</b> tray ikonu → <b>Çıxış</b>, sonra yeni ZIP-dəki <code>Korpu.exe</code>-ni açıb <b>Quraşdır</b> basın. Kod, şifrə və parametrlər saxlanılır.</li>
+    <li><b>Silmə:</b> Parametrlər → Sistem → <b>Proqramı sil</b>, və ya Windows Parametrləri → Tətbiqlər → <b>Körpü</b>.</li>
+  </ul>
+
+  <footer>Körpü 1.0.2 · Windows 10/11 (x64) · Brauzer görüntüləyicisi: Microsoft Edge və ya Google Chrome</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' wss: ws: https:">
+  <meta name="color-scheme" content="dark">
+  <title>Körpü</title>
+  <link rel="stylesheet" href="../web/ui/base.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="main">
+  <header class="titlebar">
+    <div class="tb-brand"><span id="brandLogo"></span><span>Körpü</span></div>
+    <div class="tb-state" id="tbState"><span class="dot"></span><span class="tb-state-text">Başladılır…</span></div>
+  </header>
+
+  <div class="shell">
+    <nav class="side" aria-label="Bölmələr">
+      <button class="nav-item on" data-page="share" data-icon="share"><span>Paylaş</span><span class="nav-badge" id="navBadge" hidden>0</span></button>
+      <button class="nav-item" data-page="connect" data-icon="link"><span>Qoşul</span></button>
+      <button class="nav-item" data-page="settings" data-icon="settings"><span>Parametrlər</span></button>
+      <div class="side-foot">
+        <div class="side-device">
+          <span class="sd-ico" data-icon="monitor"></span>
+          <div class="sd-main"><div class="sd-name" id="sideName">—</div><div class="sd-code mono" id="sideCode">— — —</div></div>
+        </div>
+        <div class="side-ver" id="sideVer">Körpü</div>
+      </div>
+    </nav>
+
+    <main class="content">
+      <!-- ================= SHARE ================= -->
+      <section class="page" id="page-share">
+        <div class="page-head">
+          <div>
+            <h1>Bu kompüteri paylaş</h1>
+            <p>Başqa cihazdan qoşulmaq üçün bu kodu və şifrəni istifadə edin. Vaxt limiti yoxdur.</p>
+          </div>
+          <label class="host-toggle">
+            <span id="hostingLabel">Paylaşım aktivdir</span>
+            <span class="switch"><input type="checkbox" id="hostingToggle" checked><span class="track"></span></span>
+          </label>
+        </div>
+
+        <div class="banner" id="installBanner" hidden>
+          <span class="bn-ico" data-icon="download"></span>
+          <div class="bn-main"><b>Körpü hələ quraşdırılmayıb</b><span>Quraşdırın ki, kompüter açılanda avtomatik başlasın və İş masasında qısayol olsun.</span></div>
+          <button class="btn btn-primary btn-sm" id="installBtn" data-icon="download">Quraşdır</button>
+        </div>
+
+        <div class="card creds" id="creds">
+          <div class="cred">
+            <div class="label">Cihaz kodu</div>
+            <div class="cred-value mono" id="codeValue">— — —</div>
+            <div class="cred-actions">
+              <button class="btn btn-sm" id="copyCode" data-icon="copy">Kopyala</button>
+            </div>
+          </div>
+          <div class="cred-div"></div>
+          <div class="cred">
+            <div class="label">Şifrə</div>
+            <div class="cred-value mono pw-hidden" id="pwValue">••••••••</div>
+            <div class="cred-actions">
+              <button class="icon-btn" id="pwEye" data-icon="eye" data-tip="Göstər"></button>
+              <button class="icon-btn" id="pwCopy" data-icon="copy" data-tip="Kopyala"></button>
+              <button class="icon-btn" id="pwNew" data-icon="refresh" data-tip="Yeni şifrə yarat"></button>
+              <button class="icon-btn" id="pwEdit" data-icon="edit" data-tip="Öz şifrəni təyin et"></button>
+            </div>
+          </div>
+          <div class="creds-foot">
+            <span class="dot" id="hsDot"></span><span id="hsText">Başladılır…</span>
+            <span class="cf-spacer"></span>
+            <span class="cf-hint" data-icon="lock">Bağlantı uçdan-uca şifrələnir</span>
+          </div>
+        </div>
+
+        <div class="share-grid">
+          <div class="card pad">
+            <div class="card-head">
+              <h2>Aktiv qoşulmalar</h2>
+              <button class="btn btn-sm btn-ghost" id="kickAll" data-icon="power" hidden>Hamısını ayır</button>
+            </div>
+            <div class="sess-list" id="sessList"></div>
+            <div class="empty" id="sessEmpty">
+              <span class="em-ico" data-icon="users"></span>
+              <b>Hələ heç kim qoşulmayıb</b>
+              <span>Kodla qoşulan cihazlar burada görünəcək. İstədiyiniz an bağlantını kəsə bilərsiniz.</span>
+            </div>
+          </div>
+          <div class="card pad">
+            <div class="card-head"><h2>Hazırlıq</h2></div>
+            <ul class="checks" id="checks"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CONNECT ================= -->
+      <section class="page" id="page-connect" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Uzaq kompüterə qoşul</h1>
+            <p>Uzaq kompüterdəki Körpü pəncərəsində göstərilən kodu və şifrəni daxil edin.</p>
+          </div>
+        </div>
+        <div class="connect-grid">
+          <form class="card pad connect-card" id="connForm" autocomplete="off">
+            <div class="field">
+              <label class="label" for="connCode">Cihaz kodu</label>
+              <input class="input input-code" id="connCode" inputmode="numeric" placeholder="000 000 000" maxlength="11" spellcheck="false">
+            </div>
+            <div class="field">
+              <label class="label" for="connPass">Şifrə</label>
+              <div class="input-group">
+                <input class="input" id="connPass" type="password" placeholder="Şifrəni daxil edin" spellcheck="false">
+                <button type="button" class="icon-btn" id="connEye" data-icon="eye" aria-label="Şifrəni göstər"></button>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="connRemember" checked><span>Şifrəni yadda saxla (Windows tərəfindən şifrələnir)</span></label>
+            <button class="btn btn-primary btn-lg btn-block" type="submit" id="connGo">Qoşul <span data-icon="arrowRight"></span></button>
+          </form>
+          <div class="card pad">
+            <div class="card-head"><h2>Son qoşulmalar</h2></div>
+            <div class="recent-list" id="recentList"></div>
+            <div class="empty" id="recentEmpty">
+              <span class="em-ico" data-icon="clock"></span>
+              <b>Siyahı boşdur</b>
+              <span>Qoşulduğunuz kompüterlər burada saxlanılır — növbəti dəfə bir kliklə qoşulun.</span>
+            </div>
+          </div>
+        </div>
+        <div class="card pad tip-card">
+          <span class="tip-ico" data-icon="globe"></span>
+          <div class="tip-main">
+            <b>Proqram quraşdırmaq mümkün olmayan cihazdan qoşulun</b>
+            <span>Brauzer görüntüləyicisi tək HTML faylıdır: Edge və ya Chrome-da açın, kodu və şifrəni yazın. İş notbukları üçün idealdır.</span>
+          </div>
+          <button class="btn btn-sm" id="exportViewer" data-icon="download">Faylı saxla</button>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="page" id="page-settings" hidden>
+        <div class="page-head"><div><h1>Parametrlər</h1><p>Dəyişikliklər avtomatik saxlanılır.</p></div></div>
+
+        <div class="card set-card">
+          <h2>Ümumi</h2>
+          <div class="set-row">
+            <div class="sr-text"><b>Cihazın adı</b><span>Qoşulan tərəfdə bu ad görünür.</span></div>
+            <input class="input input-sm sr-input" id="sName" maxlength="60" spellcheck="false">
+          </div>
+          <div class="set-row">
+            <div class="sr-text"><b>Windows ilə birlikdə başlat</b><span>Kompüter açılan kimi Körpü arxa fonda işə düşür — uzaqdan qoşulmaq üçün vacibdir.</span></div>
+            <span class="switch"><input type="checkbox" data-key="autostart"><span class="track"></span></span>
+          </div>
+          <div class="set-row">
+            <div class="sr-text"><b>Bağlayanda arxa fonda işləsin</b><span>Pəncərə bağlananda proqram tray-də qalır və paylaşım davam edir.</span></div>
+            <span class="switch"><input type="checkbox" data-key="closeToTray"><span class="track"></span></span>
+          </div>
+          <div class="set-row">
+            <div class="sr-text"><b>Kompüteri oyaq saxla</b><span>Paylaşım aktiv olduqca sistem yuxu rejiminə keçmir.</span></div>
+            <span class="switch"><input type="checkbox" data-key="keepAwake"><span class="track"></span></span>
+          </div>
+          <div class="set-row">
+            <div class="sr-text"><b>Qoşulma bildirişləri</b><span>Kimsə qoşulanda Windows bildirişi göstərilir.</span></div>
+            <span class="switch"><input type="checkbox" data-key="notifyOnConnect"><span class="track"></span></span>
+          </div>
+        </div>
+
+        <div class="card set-card">
+          <h2>Paylaşım və təhlükəsizlik</h2>
+          <div class="set-row">
+            <div class="sr-text"><b>Şifrəsiz qoşulma sorğuları</b><span>Şifrəsi olmayan şəxs qoşulma istəyə bilər — yalnız bu kompüterdə “İcazə ver” basılsa qoşulur.</span></div>
+            <span class="switch"><input type="checkbox" data-key="allowApproval"><span class="track"></span></span>
+          </div>
+          <div class="set-row">
+            <div class="sr-text"><b>Sistem səsini paylaş</b><span>Kompüterin səsi (oyun, video) qoşulan cihaza ötürülür.</span></div>
+            <span class="switch"><input type="checkbox" data-key="shareAudio"><span class="track"></span></span>
+          </div>
+          <div class="set-row">
+            <div class="sr-text"><b>Daimi şifrə</b><span>Şifrə dəyişmədikcə eyni qalır. Kod isə həmişə sabitdir.</span></div>
+            <div class="sr-actions"><button class="btn btn-sm" id="sPwEdit" data-icon="edit">Dəyiş</button><button class="btn btn-sm btn-ghost" id="sPwNew" data-icon="refresh">Təsadüfi</button></div>
+          </div>
+        </div>
+
+        <div class="card set-card" id="agentCard">
+          <h2>Tam rejim</h2>
+          <p class="set-note">Windows icazə pəncərələrini (UAC “Bəli/Xeyr”), kilid ekranını və administrator proqramlarını adi proqramlardan gizlədir. Tam rejim kiçik sistem köməkçisi quraşdırır: bu pəncərələr uzaqdan <b>görünür və idarə olunur</b>. Bir dəfə administrator icazəsi tələb olunur.</p>
+          <div class="set-row">
+            <div class="sr-text"><b id="agTitle">Yoxlanılır…</b><span id="agText"></span></div>
+            <div class="sr-actions"><button class="btn btn-sm btn-primary" id="agInstall" data-icon="shield" hidden><span id="agInstallLbl">Aktivləşdir</span></button><button class="btn btn-sm btn-ghost" id="agRemove" data-icon="trash" hidden>Söndür</button></div>
+          </div>
+        </div>
+
+        <div class="card set-card">
+          <h2>Qoşulma (görüntü)</h2>
+          <div class="set-row">
+            <div class="sr-text"><b>Standart rejim</b><span>Sessiya zamanı yuxarı paneldən də dəyişmək olar.</span></div>
+            <div class="seg" id="sPreset"><button data-v="latency">Aşağı gecikmə</button><button data-v="balanced">Balans</button><button data-v="quality">Keyfiyyət</button></div>
+          </div>
+          <div class="set-row">
+            <div class="sr-text"><b>Video kodek</b><span>H.264 ən geniş dəstəklənən və ən aşağı gecikməli seçimdir (GPU ilə kodlanır).</span></div>
+            <select class="input input-sm sr-input" id="sCodec"><option value="h264">H.264 (tövsiyə)</option><option value="av1">AV1</option><option value="vp9">VP9</option><option value="vp8">VP8</option></select>
+          </div>
+        </div>
+
+        <div class="card set-card">
+          <h2>Şəbəkə</h2>
+          <p class="set-note">Adətən heç nə dəyişmək lazım deyil. Bəzi korporativ şəbəkələr birbaşa bağlantını bloklayır — o halda TURN server əlavə edin (məs. Cloudflare, Metered, öz coturn serveriniz).</p>
+          <div class="set-form">
+            <div class="field"><label class="label" for="sTurn">TURN server</label><input class="input input-sm mono" id="sTurn" placeholder="turn:turn.example.com:3478?transport=udp" spellcheck="false"></div>
+            <div class="field"><label class="label" for="sTurnU">İstifadəçi adı</label><input class="input input-sm" id="sTurnU" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label class="label" for="sTurnP">Şifrə</label><input class="input input-sm" id="sTurnP" type="password" autocomplete="off"></div>
+            <div class="field"><label class="label" for="sSig">Siqnal serveri</label><input class="input input-sm mono" id="sSig" spellcheck="false"></div>
+          </div>
+          <div class="set-foot"><button class="btn btn-sm btn-primary" id="sNetSave" data-icon="check">Yadda saxla</button><button class="btn btn-sm btn-ghost" id="sNetReset">Standart</button></div>
+        </div>
+
+        <div class="card set-card">
+          <h2>Sistem</h2>
+          <div class="sys-grid" id="sysInfo"></div>
+          <div class="set-foot wrap">
+            <button class="btn btn-sm" id="sAdmin" data-icon="shield">Administrator kimi başlat</button>
+            <button class="btn btn-sm" id="sFiles" data-icon="folder">Qəbul edilən fayllar</button>
+            <button class="btn btn-sm" id="sExport" data-icon="globe">Brauzer görüntüləyicisi</button>
+            <button class="btn btn-sm btn-ghost" id="sLogs" data-icon="file">Jurnallar</button>
+            <span class="cf-spacer"></span>
+            <button class="btn btn-sm btn-ghost" id="sInstall" data-icon="download" hidden>Quraşdır</button>
+            <button class="btn btn-sm btn-danger" id="sUninstall" data-icon="trash" hidden>Proqramı sil</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <input type="file" id="hostFilePick" multiple hidden>
+
+  <script src="../web/core/util.js"></script>
+  <script src="../web/core/signal.js"></script>
+  <script src="../web/core/sdp.js"></script>
+  <script src="../web/core/files.js"></script>
+  <script src="../web/core/host.js"></script>
+  <script src="../web/ui/ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

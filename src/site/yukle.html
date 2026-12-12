@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Körpü — Windows üçün yüklə</title>
+  <meta name="description" content="Körpü — sürətli uzaq masaüstü. Kompüterinizi kod və şifrə ilə paylaşın, istənilən yerdən brauzerlə qoşulun.">
+  <link rel="icon" href="{{ICON32}}">
+  <style>
+    :root { --bg: #070a10; --panel: #0e131d; --panel-2: #131a27; --line: rgba(255,255,255,.08); --text: #e8ecf4; --text-2: #9aa4b8; --accent: #5b8cff; --accent-2: #7aa2ff; --ok: #34d399; --warn: #f5b84d; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent-2); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header { position: sticky; top: 0; z-index: 5; background: rgba(7,10,16,.8); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; height: 60px; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    nav { margin-left: auto; display: flex; gap: 6px; }
+    nav a { color: var(--text-2); text-decoration: none; padding: 7px 12px; border-radius: 9px; font-weight: 550; }
+    nav a:hover { color: var(--text); background: var(--panel-2); }
+    .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; color: var(--accent-2); font-weight: 600; font-size: 13px; padding: 5px 11px; border-radius: 99px; background: rgba(91,140,255,.12); border: 1px solid rgba(91,140,255,.28); }
+    h1 { font: 750 46px/1.08 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; margin: 18px 0 16px; }
+    h1 em { font-style: normal; background: linear-gradient(90deg, #7aa2ff, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--text-2); font-size: 17px; max-width: 34em; margin: 0 0 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 12px; font-weight: 650; font-size: 15.5px; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--panel-2); transition: transform .15s, background .15s, border-color .15s; }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.18); }
+    .btn-primary { background: linear-gradient(180deg, #6a97ff, #4f7ff0); border-color: transparent; color: #fff; box-shadow: 0 10px 30px rgba(79,127,240,.35); }
+    .btn svg { width: 20px; height: 20px; }
+    .meta { color: var(--text-2); font-size: 13px; margin-top: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+    .mock { padding: 0; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+    .mock .bar { display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .mock .bar i { width: 10px; height: 10px; border-radius: 50%; background: #2a3344; }
+    .mock .body { padding: 26px; }
+    .mock .lbl { color: var(--text-2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+    .mock .code { font: 700 34px/1.2 Consolas, "Cascadia Mono", monospace; letter-spacing: .06em; margin: 4px 0 18px; }
+    .mock .pw { font: 600 20px Consolas, monospace; color: var(--accent-2); margin-top: 4px; }
+    .mock .ok { display: flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--ok); font-weight: 600; font-size: 14px; }
+    .mock .ok b { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(52,211,153,.18); }
+    section { padding: 36px 0; }
+    h2 { font: 700 26px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0 0 22px; letter-spacing: -.01em; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+    .step { position: relative; }
+    .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(91,140,255,.15); color: var(--accent-2); font-weight: 750; margin-bottom: 12px; }
+    .step b { display: block; font-size: 16px; margin-bottom: 4px; }
+    .step p { margin: 0; color: var(--text-2); font-size: 14px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .feat { display: flex; gap: 14px; }
+    .feat svg { flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); color: var(--accent-2); }
+    .feat b { display: block; }
+    .feat p { margin: 2px 0 0; color: var(--text-2); font-size: 14px; }
+    .note { border-color: rgba(245,184,77,.28); background: linear-gradient(180deg, rgba(245,184,77,.07), rgba(245,184,77,.02)); }
+    .note b { color: var(--warn); }
+    .note p { margin: 6px 0 0; color: var(--text-2); font-size: 14px; }
+    kbd { font: 600 12px Consolas, monospace; padding: 2px 6px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); }
+    footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 26px 0 40px; color: var(--text-2); font-size: 13px; }
+    footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; }
+    footer a { color: var(--text-2); }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 44px; }
+      h1 { font-size: 36px; }
+      .steps, .grid2 { grid-template-columns: 1fr; }
+      nav a.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="{{ICON64}}" alt="">Körpü</a>
+      <nav>
+        <a href="index.html">Qoşul</a>
+        <a href="telimat.html">Təlimat</a>
+        <a class="hide-sm" href="{{REPO_URL}}">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Versiya {{VERSION}} · Pulsuz · Vaxt limiti yoxdur</span>
+        <h1>Kompüterinizi <em>istənilən yerdən</em> idarə edin.</h1>
+        <p class="lead">Körpü-nü paylaşmaq istədiyiniz kompüterə quraşdırın — kod və şifrə alacaqsınız. Başqa noutbuk və ya kompüterdən isə heç nə quraşdırmadan, bu saytda qoşulun.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="{{ZIP_URL}}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Windows üçün yüklə
+          </a>
+          <a class="btn" href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+            Brauzerdən qoşul
+          </a>
+        </div>
+        <div class="meta">Windows 10 / 11 · 64-bit · ZIP, {{SIZE}} · <a href="{{RELEASES_URL}}">bütün versiyalar</a></div>
+      </div>
+      <div class="card mock" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body">
+          <div class="lbl">Cihaz kodu</div>
+          <div class="code">482 913 557</div>
+          <div class="lbl">Şifrə</div>
+          <div class="pw">k7m2·x9qa</div>
+          <div class="ok"><b></b>Onlayn — qoşulmağa hazırdır</div>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Quraşdırma — 1 dəqiqə</h2>
+      <div class="steps">
+        <div class="card step"><b>Yükləyin və açın</b><p>ZIP faylını yükləyin, üzərinə sağ klik → <i>Extract All</i> (Hamısını çıxar).</p></div>
+        <div class="card step"><b>Korpu.exe-ni işə salın</b><p>Windows “Windows protected your PC” desə: <i>More info</i> → <i>Run anyway</i>. Proqramda <b>Quraşdır</b> düyməsini basın.</p></div>
+        <div class="card step"><b>Kod və şifrə ilə qoşulun</b><p>Proqram kod və şifrə göstərir. Digər cihazda bu saytı açın, <a href="index.html">Qoşul</a> bölməsində daxil edin.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Nə edə bilir</h2>
+      <div class="grid2">
+        <div class="card feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><div><b>Aşağı gecikmə, yüksək FPS</b><p>Birbaşa P2P bağlantı, GPU ilə kodlama, 60+ FPS və sistem səsi.</p></div></div>
+        <div class="card feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><div><b>Tam rejim</b><p>UAC icazə pəncərələri, kilid ekranı və administrator proqramları da uzaqdan görünür və idarə olunur.</p></div></div>
+        <div class="card feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/><circle cx="12" cy="12" r="9"/></svg><div><b>Etibarlı bağlantı</b><p>Üç müstəqil siqnal kanalı və avtomatik təkrar cəhdlər — proqram açıq olduqca istənilən vaxt qoşulursunuz.</p></div></div>
+        <div class="card feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Uçdan-uca şifrələnmiş</b><p>DTLS-SRTP, şifrə ilə qarşılıqlı yoxlama, səhv cəhdlərə qarşı bloklama.</p></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="card note">
+        <b>Qeyd: Smart App Control</b>
+        <p>Bəzi yeni Windows 11 kompüterlərində “Smart App Control” rəqəmsal imzası olmayan proqramları tam bloklayır. Belə kompüterə Körpü quraşdırılmır, amma oradan bu sayt vasitəsilə digər kompüterlərə rahatlıqla qoşulmaq olar.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Körpü {{VERSION}}</span>
+      <a href="telimat.html">Təlimat</a>
+      <a href="{{REPO_URL}}">Mənbə kodu</a>
+    </div>
+  </footer>
+</body>
+</html>
