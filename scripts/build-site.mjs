@@ -161,8 +161,9 @@ fs.writeFileSync(path.join(out, '_headers'), `/*\n${SEC.map((l) => `  ${l}`).joi
 
 // The viewer used to live at "/": old links (and links carrying ?code=) keep working.
 fs.writeFileSync(path.join(out, '_redirects'), [
-  '/            code=:code   /qosul?code=:code   302',
-  '/index.html  code=:code   /qosul?code=:code   302',
+  // "!" = apply even though index.html exists at that path (Netlify skips shadowed rules otherwise)
+  '/            code=:code   /qosul?code=:code   302!',
+  '/index.html  code=:code   /qosul?code=:code   302!',
   '/yukle       /#yukle      301',
   '/yukle.html  /#yukle      301',
   '',
