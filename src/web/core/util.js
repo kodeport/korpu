@@ -94,7 +94,7 @@
   K.const = {
     APP: 'korpu',
     PROTO: 1,
-    VERSION: '1.0.3',
+    VERSION: '1.1.0',
     HOST_PREFIX: 'korpu-',
     VIEWER_PREFIX: 'korpu-v-',
     // Sent as a CANDIDATE when a viewer abandons an attempt (the public server drops LEAVE messages

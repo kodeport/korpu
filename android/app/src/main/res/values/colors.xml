@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#FF0F1113</color>
+    <color name="ink2">#FF181B1F</color>
+    <color name="ink3">#FF22262B</color>
+    <color name="line">#FF2D3238</color>
+    <color name="paper">#FFF1EDE4</color>
+    <color name="muted">#FF8D939B</color>
+    <color name="signal">#FFFF5A1F</color>
+    <color name="ok">#FF3DBE7E</color>
+    <color name="warn">#FFE3A33B</color>
+</resources>

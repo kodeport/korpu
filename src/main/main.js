@@ -157,8 +157,8 @@ function detectAdmin() {
 function createMainWindow(hidden) {
   mainWin = new BrowserWindow({
     width: 1120, height: 740, minWidth: 940, minHeight: 640, show: false, title: 'Körpü',
-    backgroundColor: '#0a0d13', icon: appIcon(),
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#0a0d13', symbolColor: '#9aa4b8', height: 40 },
+    backgroundColor: '#0e0f11', icon: appIcon(),
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#0b0c0e', symbolColor: '#a8a39a', height: 40 },
     webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false },
   });
   guardContents(mainWin.webContents, 'main');
@@ -207,7 +207,7 @@ function openSession(p) {
   const win = new BrowserWindow({
     width: Math.min(1700, Math.round(wa.width * 0.86)), height: Math.min(1050, Math.round(wa.height * 0.86)),
     minWidth: 640, minHeight: 420, show: false, title: 'Körpü', backgroundColor: '#05070b', icon: appIcon(),
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#0a0d13', symbolColor: '#9aa4b8', height: 40 },
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#0b0c0e', symbolColor: '#a8a39a', height: 40 },
     webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false },
   });
   const id = win.webContents.id;

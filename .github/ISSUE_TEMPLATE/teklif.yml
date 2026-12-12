@@ -1,0 +1,14 @@
+name: Təklif · Idea
+description: Yeni imkan və ya yaxşılaşdırma. A new feature or an improvement.
+labels: [təklif]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Hansı problemi həll edir? · What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Necə görürsünüz? · How do you picture it?

@@ -68,7 +68,6 @@
         <button class="icon-btn" id="bDisplays" data-icon="monitor" data-tip="Monitor seç" hidden></button>
         <button class="icon-btn" id="bQuality" data-icon="sliders" data-tip="Keyfiyyət"></button>
         <button class="icon-btn" id="bGame" data-icon="gamepad" data-tip="Oyun rejimi · Ctrl+Alt+Shift+G"></button>
-        <button class="icon-btn" id="bKb" data-icon="edit" data-tip="Yazı yaz (telefon klaviaturası)" hidden></button>
         <button class="icon-btn" id="bKeys" data-icon="keyboard" data-tip="Xüsusi düymələr"></button>
         <span class="tb-sep"></span>
         <button class="icon-btn" id="bClip" data-icon="clipboard" data-tip="Pano sinxronu"></button>
@@ -96,7 +95,36 @@
         </div>
       </div>
       <div class="dropzone" id="dropzone" hidden><div class="dz-in"><span data-icon="upload"></span><b>Faylı buraxın</b><span>Uzaq kompüterin Yükləmələr\Körpü qovluğuna göndəriləcək</span></div></div>
+      <div class="tp-cursor" id="tpCursor" hidden></div>
+      <button class="zoom-chip" id="zoomChip" type="button" hidden></button>
     </main>
+
+    <!-- touch devices: keys a phone keyboard lacks; Ctrl/Alt/Shift/Win stick until the next key or tap -->
+    <nav class="keybar" id="keyBar" aria-label="Əlavə düymələr" hidden>
+      <button type="button" class="kb-wide" id="kbType" data-icon="keyboard">Yaz</button>
+      <button type="button" class="kb-wide" id="kbMode" data-icon="pointer">Touchpad</button>
+      <span class="kb-sep"></span>
+      <button type="button" data-mod="ControlLeft">Ctrl</button>
+      <button type="button" data-mod="AltLeft">Alt</button>
+      <button type="button" data-mod="ShiftLeft">Shift</button>
+      <button type="button" data-mod="MetaLeft">Win</button>
+      <span class="kb-sep"></span>
+      <button type="button" data-k="Escape">Esc</button>
+      <button type="button" data-k="Tab">Tab</button>
+      <button type="button" data-k="ArrowLeft" aria-label="Sol">←</button>
+      <button type="button" data-k="ArrowUp" aria-label="Yuxarı">↑</button>
+      <button type="button" data-k="ArrowDown" aria-label="Aşağı">↓</button>
+      <button type="button" data-k="ArrowRight" aria-label="Sağ">→</button>
+      <button type="button" data-k="Backspace" aria-label="Sil">⌫</button>
+      <button type="button" data-k="Delete">Del</button>
+      <button type="button" data-k="Home">Home</button>
+      <button type="button" data-k="End">End</button>
+      <button type="button" data-k="PageUp">PgUp</button>
+      <button type="button" data-k="PageDown">PgDn</button>
+      <button type="button" data-k="F2">F2</button>
+      <button type="button" data-k="F5">F5</button>
+      <button type="button" data-k="F11">F11</button>
+    </nav>
 
     <div class="popover" id="popQuality" hidden>
       <div class="pop-title">Görüntü keyfiyyəti</div>

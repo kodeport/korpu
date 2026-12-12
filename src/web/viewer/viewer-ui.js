@@ -13,7 +13,7 @@
   // ---------------------------------------------------------------------------------------------
   // settings
   const LS_KEY = 'korpu.viewer.v1';
-  const DEF_VIEWER = { preset: 'balanced', codec: 'h264', fps: 0, res: '', kbps: 0, audio: true, clipboard: true, localCursor: 'dot' };
+  const DEF_VIEWER = { preset: 'balanced', codec: 'h264', fps: 0, res: '', kbps: 0, audio: true, clipboard: true, localCursor: 'dot', touch: 'direct' };
   const DEF_NETWORK = { signal: Object.assign({}, K.const.DEFAULT_SIGNAL), turn: { url: '', username: '', credential: '' } };
   const store = {
     load() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; } },
@@ -100,6 +100,7 @@
   const T = { code: '', password: '', label: '', viewerName: '' };
   let S = null;              // current ViewerSession
   let streaming = false;
+  let viewOnly = false;      // the host only shows its screen (browser share page, Android app)
   let firstFrame = false;
   let reconnect = null;      // { attempt, timer, until }
   // Some home/ISP NATs occasionally route a new flow through a different mapping, so a single
@@ -241,7 +242,9 @@
     el.name.textContent = hostName;
     document.title = `${hostName} — Körpü`;
     renderDisplays();
-    if (info.host && info.host.viewOnly) ui.toast('Yalnız baxış', 'Bu cihaz brauzerdən paylaşılıb: ekranı görə bilərsiniz, amma siçan və klaviaturanı idarə edə bilməzsiniz. Tam idarə üçün Körpü proqramından istifadə edin.', { kind: 'warn', icon: 'shield', timeout: 9000 });
+    viewOnly = !!(info.host && info.host.viewOnly);
+    syncTouchUi();
+    if (viewOnly) ui.toast('Yalnız baxış', 'Qarşı tərəf yalnız ekranını göstərir — siçan və klaviaturanı buradan idarə etmək olmur. Kompüteri tam idarə etmək üçün orada Körpü proqramı işləməlidir.', { kind: 'warn', icon: 'shield', timeout: 9000 });
     if (reconnect) { clearTimeout(reconnect.timer); reconnect = null; ui.toast('Bağlantı bərpa olundu', null, { kind: 'ok', timeout: 2500 }); }
     if (APP) N.recentConnected(T.code, hostName).catch(() => {});
     else rememberWeb(hostName);
@@ -255,6 +258,7 @@
     rect = null;
     if (!firstFrame) { firstFrame = true; }
     if (streaming) el.overlay.hidden = true;
+    drawCursor();
   }
   el.video.addEventListener('loadeddata', onFirstFrame);
   el.video.addEventListener('resize', onFirstFrame);
@@ -460,21 +464,85 @@
   el.layer.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---- touch (phone / tablet) -------------------------------------------------------------------
-  // 1 finger: the pointer follows the finger · tap = left click · hold = press and drag
-  // 2 fingers: tap = right click · drag = scroll
+  // Two ways to steer, switched on the key bar:
+  //   direct   — the pointer jumps under the finger · tap = click there · hold = press and drag
+  //   touchpad — the finger pushes the pointer like a laptop touchpad · tap = click where the pointer is
+  // Both: 2-finger tap = right click · 2-finger drag = scroll (when zoomed: pan) · pinch = zoom the picture
+  const COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   const touches = new Map();             // pointerId -> { x, y }
   let tg = null;                          // current gesture
-  const TAP_MS = 300, TAP_PX = 12, HOLD_MS = 420, SCROLL_K = 3;
+  const TAP_MS = 300, TAP_PX = 12, HOLD_MS = 420, SCROLL_K = 3, PINCH = 0.12;
+  const padMode = () => cfg.viewer.touch === 'pad';
+  const cur = { x: 0.5, y: 0.5 };         // touchpad pointer, normalised to the remote screen
   const touchPos = (x, y) => norm({ clientX: x, clientY: y });
+  const target = (x, y) => (padMode() ? [cur.x, cur.y] : touchPos(x, y));
   const centroid = () => {
     let x = 0, y = 0;
     for (const t of touches.values()) { x += t.x; y += t.y; }
     return { x: x / touches.size, y: y / touches.size };
   };
+  const spread = () => { const [a, b] = Array.from(touches.values()); return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
+
+  // zoom: only the local picture is scaled; input coordinates follow because norm() measures the scaled video
+  const zoom = { s: 1, x: 0, y: 0 };
+  const zoomChip = $('#zoomChip'), tpCursor = $('#tpCursor');
+  function setZoom(s, x, y) {
+    const W = el.stage.clientWidth, H = el.stage.clientHeight;
+    if (!(s > 1.02)) { s = 1; x = 0; y = 0; }
+    zoom.s = s; zoom.x = util.clamp(x, W - W * s, 0); zoom.y = util.clamp(y, H - H * s, 0);
+    el.video.style.transformOrigin = '0 0';
+    el.video.style.transform = s === 1 ? '' : `translate(${zoom.x}px, ${zoom.y}px) scale(${s})`;
+    rect = null;
+    zoomChip.hidden = s === 1;
+    zoomChip.textContent = `${s.toFixed(1)}× · Sığdır`;
+    drawCursor();
+  }
+  zoomChip.onclick = () => setZoom(1);
+  window.addEventListener('resize', () => setZoom(zoom.s, zoom.x, zoom.y));
+  function zoomGesture(g, c) {
+    const sr = el.stage.getBoundingClientRect();
+    const s = util.clamp(g.z0.s * (g.pinch && g.d0 ? spread() / g.d0 : 1), 1, 5);
+    // the point of the picture that was under the fingers stays under them
+    const px = (g.sx - sr.left - g.z0.x) / g.z0.s, py = (g.sy - sr.top - g.z0.y) / g.z0.s;
+    setZoom(s, c.x - sr.left - px * s, c.y - sr.top - py * s);
+  }
+  function drawCursor() {
+    const show = padMode() && COARSE && streaming && !viewOnly;
+    tpCursor.hidden = !show;
+    if (!show) return;
+    const R = videoRect();
+    if (!R) return;
+    const sr = el.stage.getBoundingClientRect();
+    tpCursor.style.transform = `translate(${R.x + cur.x * R.w - sr.left}px, ${R.y + cur.y * R.h - sr.top}px)`;
+  }
+  function followCursor() {     // zoomed in: keep the touchpad pointer on screen
+    if (zoom.s === 1) return;
+    const R = videoRect();
+    if (!R) return;
+    const sr = el.stage.getBoundingClientRect();
+    const px = R.x + cur.x * R.w - sr.left, py = R.y + cur.y * R.h - sr.top, m = 48;
+    const dx = px < m ? m - px : px > sr.width - m ? sr.width - m - px : 0;
+    const dy = py < m ? m - py : py > sr.height - m ? sr.height - m - py : 0;
+    if (dx || dy) setZoom(zoom.s, zoom.x + dx, zoom.y + dy);
+  }
+  function padMove(dx, dy, dt) {
+    const R = videoRect();
+    if (!R) return;
+    const g = 0.9 + 1.3 * Math.min(1, Math.hypot(dx, dy) / dt / 2);   // faster swipe → longer travel
+    cur.x = util.clamp(cur.x + (dx * g) / R.w, 0, 1);
+    cur.y = util.clamp(cur.y + (dy * g) / R.h, 0, 1);
+    pendAbs = [cur.x, cur.y]; queueMove();
+    followCursor(); drawCursor();
+  }
+
   function endHold() { if (tg && tg.hold) { clearTimeout(tg.hold); tg.hold = 0; } }
   function releaseTouchButton() {
-    if (tg && tg.dragging && live()) { const p = tg.last && touchPos(tg.last.x, tg.last.y); flushMove(); if (p) S.button(0, false, p[0], p[1]); else S.button(0, false); }
+    if (tg && tg.dragging && live()) { const p = tg.last && target(tg.last.x, tg.last.y); flushMove(); if (p) S.button(0, false, p[0], p[1]); else S.button(0, false); }
     if (tg) tg.dragging = false;
+  }
+  function click(btn, p) {
+    if (!p) return;
+    withMods(() => { S.move(p[0], p[1]); S.button(btn, true, p[0], p[1]); S.button(btn, false, p[0], p[1]); });
   }
   el.layer.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') return;
@@ -484,33 +552,45 @@
     try { el.layer.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touches.size === 1) {
-      tg = { kind: 'one', t0: performance.now(), x0: e.clientX, y0: e.clientY, last: { x: e.clientX, y: e.clientY }, moved: false, dragging: false, hold: 0 };
+      tg = { kind: 'one', t0: performance.now(), x0: e.clientX, y0: e.clientY, last: { x: e.clientX, y: e.clientY }, lt: e.timeStamp, moved: false, dragging: false, hold: 0 };
       tg.hold = setTimeout(() => {
-        if (!tg || tg.kind !== 'one' || tg.moved || !live()) return;
+        if (!tg || tg.kind !== 'one' || tg.moved || !live() || viewOnly) return;
         tg.hold = 0; tg.dragging = true;
-        const p = touchPos(tg.last.x, tg.last.y);
+        const p = target(tg.last.x, tg.last.y);
         if (p) { S.move(p[0], p[1]); S.button(0, true, p[0], p[1]); }
         if (navigator.vibrate) navigator.vibrate(15);
       }, HOLD_MS);
     } else if (touches.size === 2) {
       endHold(); releaseTouchButton();
       const c = centroid();
-      tg = { kind: 'two', t0: performance.now(), cx: c.x, cy: c.y, sx: c.x, sy: c.y, moved: false };
+      tg = { kind: 'two', t0: performance.now(), cx: c.x, cy: c.y, sx: c.x, sy: c.y, moved: false, pinch: false, d0: spread(), z0: Object.assign({}, zoom) };
     } else if (tg) { tg.kind = 'many'; }
   });
   el.layer.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'touch' || !touches.has(e.pointerId) || !tg) return;
     e.preventDefault();
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (!live()) return;
     if (tg.kind === 'one') {
-      tg.last = { x: e.clientX, y: e.clientY };
+      const was = tg.moved || tg.dragging;
       if (!tg.moved && Math.hypot(e.clientX - tg.x0, e.clientY - tg.y0) > TAP_PX) { tg.moved = true; endHold(); }
-      if (tg.moved || tg.dragging) { const p = touchPos(e.clientX, e.clientY); if (p) { pendAbs = p; queueMove(); } }
+      const from = was ? tg.last : { x: tg.x0, y: tg.y0 };
+      const dt = Math.max(4, e.timeStamp - tg.lt);
+      tg.last = { x: e.clientX, y: e.clientY }; tg.lt = e.timeStamp;
+      if (!tg.moved && !tg.dragging) return;
+      if (viewOnly || !live()) {   // nothing to steer: a finger pans the zoomed picture
+        if (zoom.s > 1) setZoom(zoom.s, zoom.x + e.clientX - from.x, zoom.y + e.clientY - from.y);
+        return;
+      }
+      if (padMode()) padMove(e.clientX - from.x, e.clientY - from.y, dt);
+      else { const p = touchPos(e.clientX, e.clientY); if (p) { pendAbs = p; queueMove(); } }
     } else if (tg.kind === 'two') {
       const c = centroid();
-      if (!tg.moved && Math.hypot(c.x - tg.sx, c.y - tg.sy) > TAP_PX) tg.moved = true;
-      if (tg.moved) { S.wheel(-(c.x - tg.cx) * SCROLL_K, (c.y - tg.cy) * SCROLL_K); }   // finger up → content follows → scroll down
+      if (!tg.moved && !tg.pinch) {
+        if (tg.d0 > 0 && Math.abs(spread() / tg.d0 - 1) > PINCH) tg.pinch = true;
+        else if (Math.hypot(c.x - tg.sx, c.y - tg.sy) > TAP_PX) tg.moved = true;
+      }
+      if (tg.pinch || (tg.moved && (zoom.s > 1 || viewOnly))) zoomGesture(tg, c);
+      else if (tg.moved && live()) S.wheel(-(c.x - tg.cx) * SCROLL_K, (c.y - tg.cy) * SCROLL_K);   // finger up → content follows → scroll down
       tg.cx = c.x; tg.cy = c.y;
     }
   });
@@ -519,14 +599,12 @@
     e.preventDefault();
     lastTouch = performance.now();
     const cancelled = e.type === 'pointercancel';
-    if (tg && live() && !cancelled) {
+    if (tg && live() && !viewOnly && !cancelled) {
       const quick = performance.now() - tg.t0 < TAP_MS;
-      if (tg.kind === 'one' && !tg.moved && !tg.dragging && quick) {
-        const p = touchPos(e.clientX, e.clientY);
-        if (p) { S.move(p[0], p[1]); S.button(0, true, p[0], p[1]); S.button(0, false, p[0], p[1]); }
-      } else if (tg.kind === 'two' && !tg.moved && quick && !tg.done) {
-        const c = centroid(); const p = touchPos(c.x, c.y);
-        if (p) { S.button(2, true, p[0], p[1]); S.button(2, false, p[0], p[1]); }
+      if (tg.kind === 'one' && !tg.moved && !tg.dragging && quick) click(0, target(e.clientX, e.clientY));
+      else if (tg.kind === 'two' && !tg.moved && !tg.pinch && quick && !tg.done) {
+        const c = centroid();
+        click(2, padMode() ? [cur.x, cur.y] : touchPos(c.x, c.y));
         tg.done = true;
       }
     }
@@ -537,19 +615,60 @@
   el.layer.addEventListener('pointerup', touchEnd);
   el.layer.addEventListener('pointercancel', touchEnd);
 
+  // ---- key bar (touch devices): the keys a phone keyboard lacks, sticky modifiers, mode switch ------
+  // A modifier tap latches it for the next key or click; tapping a latched modifier again sends it alone
+  // (Win, Win → Start menu).
+  const keyBar = $('#keyBar');
+  const latched = new Set();
+  function renderLatch() { for (const b of $$('[data-mod]', keyBar)) b.classList.toggle('on', latched.has(b.dataset.mod)); }
+  function withMods(fn) {
+    if (!latched.size) return fn();
+    const mods = Array.from(latched);
+    latched.clear(); renderLatch();
+    for (const m of mods) S.key(m, true);
+    fn();
+    for (const m of mods.reverse()) S.key(m, false);
+  }
+  function renderMode() { $('#kbMode').classList.toggle('on', padMode()); drawCursor(); }
+  function syncTouchUi() {
+    keyBar.hidden = !(COARSE && !viewOnly);
+    renderMode();
+  }
+  keyBar.addEventListener('pointerdown', (e) => e.preventDefault());   // keep the phone keyboard open
+  keyBar.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'kbMode') {
+      cfg.viewer.touch = padMode() ? 'direct' : 'pad';
+      saveViewer(); renderMode();
+      ui.toast(padMode() ? 'Touchpad rejimi' : 'Birbaşa toxunuş',
+        padMode() ? 'Barmağı sürüşdürün — kursor onunla gedir. Toxunuş kursorun olduğu yerə klikləyir.' : 'Kursor barmağın altına gəlir. Toxunuş — klik, basıb saxlamaq — sürükləmə.',
+        { timeout: 3500 });
+      return;
+    }
+    if (!live()) return;
+    if (b.id === 'kbType') { closePopovers(); if (document.activeElement === soft) soft.blur(); else soft.focus(); return; }
+    const m = b.dataset.mod;
+    if (m) {
+      if (latched.has(m)) { latched.delete(m); renderLatch(); enqueue(() => { S.key(m, true); S.key(m, false); }); }
+      else { latched.add(m); renderLatch(); }
+      return;
+    }
+    if (b.dataset.k) enqueue(() => tap(b.dataset.k, false));
+  });
+
   // ---- on-screen keyboard (touch devices) -------------------------------------------------------
   // Letters, digits and space go as key presses; everything else (punctuation, ə ğ ı ö ü ç ş …) is
   // pasted through the clipboard, so it comes out right whatever keyboard layout the remote PC uses.
   const soft = $('#softKb');
-  const COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-  if (COARSE && soft) $('#bKb').hidden = false;
   // Everything typed goes through one queue, so a paste (which needs the remote clipboard set first)
   // can never be overtaken by the keys typed after it.
   let typing = Promise.resolve();
   const enqueue = (fn) => { typing = typing.then(() => (live() ? fn() : null)).catch(() => {}); };
-  const tap = (code, shift) => { if (shift) S.key('ShiftLeft', true); S.key(code, true); S.key(code, false); if (shift) S.key('ShiftLeft', false); };
+  const tap = (code, shift) => withMods(() => { if (shift) S.key('ShiftLeft', true); S.key(code, true); S.key(code, false); if (shift) S.key('ShiftLeft', false); });
   const KEY_OF = (ch) => (/^[a-z]$/.test(ch) ? ['Key' + ch.toUpperCase(), false] : /^[A-Z]$/.test(ch) ? ['Key' + ch, true] : /^[0-9]$/.test(ch) ? ['Digit' + ch, false] : ch === ' ' ? ['Space', false] : null);
   async function paste(text) {
+    latched.clear(); renderLatch();
     S.sendClipboard(text);
     await util.sleep(90);                     // the remote clipboard must hold the text before Ctrl+V
     if (!live()) return;
@@ -568,7 +687,6 @@
     flush();
   }
   if (soft) {
-    $('#bKb').onclick = () => { if (!live()) return; closePopovers(); if (document.activeElement === soft) soft.blur(); else soft.focus(); };
     soft.addEventListener('beforeinput', (e) => {
       if (!live()) return;
       e.preventDefault();
@@ -1065,8 +1183,13 @@
 
   function initWeb() {
     $('#csBrand').insertAdjacentHTML('afterbegin', ui.LOGO);
-    // On the hosted site (https) offer the Windows app; the standalone file has no download page next to it.
-    $('#csDownload').hidden = location.protocol !== 'https:';
+    // Inside the Android app (embed=android) the page is served from the APK: no site links, the app has its own.
+    const EMBED = new URLSearchParams(location.search).get('embed') === 'android';
+    if (EMBED) document.body.classList.add('embed');
+    // On the hosted site (https) link back to the home page and offer sharing; the standalone file has neither.
+    const SITE = location.protocol === 'https:' && !EMBED;
+    $('#csDownload').hidden = !SITE;
+    if (SITE) { const b = $('#csBrand'); b.classList.add('link'); b.onclick = () => { location.href = '/'; }; }
     const code = $('#csCode');
     code.addEventListener('input', () => {
       const d = util.digitsOnly(code.value).slice(0, 9);

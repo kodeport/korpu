@@ -65,7 +65,7 @@
     return `<span class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[name] || ''}</svg></span>`;
   }
 
-  const LOGO = `<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#kg)"/><path d="M14 42 Q32 16 50 42" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M11 43.5h42" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M23 33.6v9.9M32 29v14.5M41 33.6v9.9" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".92"/></svg>`;
+  const LOGO = `<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="#ff5a1f"/><path d="M14 42 Q32 16 50 42" fill="none" stroke="#0e0f11" stroke-width="5" stroke-linecap="round"/><path d="M11 43.5h42" stroke="#0e0f11" stroke-width="5" stroke-linecap="round"/><path d="M23 33.6v9.9M32 29v14.5M41 33.6v9.9" stroke="#0e0f11" stroke-width="3.2" stroke-linecap="round"/></svg>`;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));

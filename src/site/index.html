@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+  <title>Körpü — kompüterin telefonunda, telefonun kompüterində</title>
+  <meta name="description" content="Pulsuz, açıq mənbəli uzaq masaüstü. Kompüteri telefondan idarə edin, telefon ekranını kompüterdə göstərin. Qeydiyyat yoxdur, görüntü birbaşa iki cihaz arasında gedir.">
+  <meta name="theme-color" content="#0e0f11">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/icons/icon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta property="og:title" content="Körpü — açıq mənbəli uzaq masaüstü">
+  <meta property="og:description" content="Kompüterin telefonunda, telefonun kompüterində. Pulsuz, qeydiyyatsız, birbaşa.">
+  <meta property="og:image" content="/icons/icon-512.png">
+  <style>
+    :root {
+      --ink: #0e0f11; --ink-2: #141619; --ink-3: #1b1e22; --rule: #2a2e34; --rule-2: #3a3f46;
+      --paper: #f1ede4; --paper-2: #c8c3b8; --mute: #8d8a83;
+      --signal: #ff5a1f; --signal-ink: #1a0c05; --ok: #3dbe7e;
+      --mono: "Cascadia Mono", "Cascadia Code", "JetBrains Mono", ui-monospace, Consolas, monospace;
+      --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --wrap: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    ::selection { background: rgba(255, 90, 31, .4); }
+    :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+    .wrap { width: min(var(--wrap), 100% - 40px); margin: 0 auto; }
+    .mono { font-family: var(--mono); }
+    .num { font: 500 12px/1 var(--mono); letter-spacing: .12em; color: var(--signal); }
+    h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -.02em; }
+
+    /* ---- top bar ---- */
+    .top { position: sticky; top: 0; z-index: 20; background: rgba(14, 15, 17, .88); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+    .top.scrolled { border-bottom-color: var(--rule); }
+    .top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font: 700 19px var(--display); text-decoration: none; }
+    .brand svg { width: 30px; height: 30px; }
+    .top nav { display: flex; gap: 22px; margin-left: auto; font-size: 14.5px; }
+    .top nav a { color: var(--paper-2); text-decoration: none; }
+    .top nav a:hover { color: var(--paper); }
+    .top .go { font-weight: 650; color: var(--signal); }
+    @media (max-width: 760px) { .top nav a.opt { display: none; } .top nav { gap: 16px; } }
+
+    /* ---- buttons ---- */
+    .btn { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 650; font-size: 15.5px; border: 1px solid var(--rule-2); color: var(--paper); background: var(--ink-3); transition: transform .12s, background .15s, border-color .15s; }
+    .btn:hover { border-color: var(--paper-2); }
+    .btn:active { transform: translateY(1px); }
+    .btn small { display: block; font: 500 11.5px var(--mono); color: var(--mute); letter-spacing: .02em; }
+    .btn.primary { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+    .btn.primary small { color: rgba(26, 12, 5, .7); }
+    .btn.primary:hover { filter: brightness(1.06); }
+    .btn svg { width: 20px; height: 20px; flex: none; }
+    .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+    .link { color: var(--paper); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--rule-2); padding-bottom: 1px; }
+    .link:hover { border-color: var(--signal); }
+
+    /* ---- hero ---- */
+    .hero { position: relative; padding: 72px 0 84px; overflow: hidden; border-bottom: 1px solid var(--rule); }
+    .hero::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 48px 48px; opacity: .22; mask-image: linear-gradient(180deg, #000 10%, transparent 85%); -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 85%); pointer-events: none; }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+    .eyebrow { font: 500 12.5px var(--mono); color: var(--paper-2); letter-spacing: .04em; }
+    .eyebrow b { color: var(--signal); font-weight: 600; }
+    .hero h1 { font-size: clamp(40px, 6.2vw, 76px); line-height: .98; font-weight: 750; margin: 22px 0 24px; }
+    .hero h1 span { display: block; }
+    .hero h1 span:last-child { color: var(--signal); }
+    .lede { font-size: 18.5px; line-height: 1.55; color: var(--paper-2); max-width: 540px; margin: 0; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .req { margin-top: 18px; font: 12.5px var(--mono); color: var(--mute); }
+    .diagram { width: 100%; height: auto; display: block; }
+    .diagram .lbl { font: 500 12px var(--mono); fill: var(--paper-2); }
+    .diagram .lbl.dim { fill: var(--mute); }
+    .diagram .sig { animation: fadeSig 6s ease-in-out infinite; }
+    @keyframes fadeSig { 0%, 12% { opacity: 1; } 30%, 100% { opacity: .18; } }
+    @media (prefers-reduced-motion: reduce) { .diagram .pkt { display: none; } .diagram .sig { animation: none; opacity: .5; } }
+    @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 44px; } .diagram { max-width: 560px; } }
+
+    /* ---- sections ---- */
+    section.s { padding: 96px 0; border-bottom: 1px solid var(--rule); }
+    .s-head { display: grid; grid-template-columns: 200px 1fr; gap: 24px; margin-bottom: 48px; }
+    .s-head h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.08; font-weight: 720; max-width: 760px; }
+    .s-head p { grid-column: 2; margin: 14px 0 0; color: var(--paper-2); font-size: 17px; max-width: 700px; }
+    @media (max-width: 760px) { .s-head { grid-template-columns: 1fr; gap: 12px; } .s-head p { grid-column: 1; } section.s { padding: 72px 0; } }
+
+    /* matrix */
+    .matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .mtx { border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+    .mtx h3 { font: 600 13px var(--mono); letter-spacing: .08em; color: var(--mute); padding: 16px 20px; border-bottom: 1px solid var(--rule); background: var(--ink-2); }
+    .mtx table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .mtx th, .mtx td { padding: 13px 20px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .mtx tr:last-child th, .mtx tr:last-child td { border-bottom: 0; }
+    .mtx th { font-weight: 600; width: 38%; }
+    .mtx td { color: var(--paper-2); }
+    .yes { color: var(--ok); font-weight: 650; }
+    .no { color: var(--mute); }
+    @media (max-width: 900px) { .matrix { grid-template-columns: 1fr; } }
+
+    /* playground */
+    .play { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: start; }
+    .pg-frame { border: 1px solid var(--rule-2); border-radius: 16px; padding: 12px; background: var(--ink-2); }
+    .pg-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--ink); border: 1px solid var(--rule); }
+    .seg button { border: 0; background: transparent; color: var(--paper-2); font: 600 13px var(--sans); padding: 7px 12px; border-radius: 7px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--signal); color: var(--signal-ink); }
+    .pg-hint { font: 12px var(--mono); color: var(--mute); }
+    .pg { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair;
+      background: radial-gradient(120% 90% at 20% 0%, #2a2018 0%, #17140f 55%, #101011 100%); }
+    .pg .win { position: absolute; border-radius: 7px; background: #f1ede4; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); overflow: hidden; }
+    .pg .win::before { content: attr(data-t); display: block; height: 22px; padding: 0 9px; font: 600 11px/22px var(--sans); color: #2b2a27; background: #dcd6ca; }
+    .pg .win i { display: block; height: 7px; margin: 9px 10px 0; border-radius: 4px; background: #cfc8ba; }
+    .pg .task { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: rgba(14, 15, 17, .82); border-top: 1px solid rgba(255, 255, 255, .06); }
+    .pg-cur { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 3; }
+    .pg-cur svg { position: absolute; left: -2px; top: -2px; width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); transition: transform .1s; }
+    .pg-cur.down svg { transform: scale(.85); }
+    .pg-rip { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 2px solid var(--signal); pointer-events: none; animation: rip .45s ease-out forwards; z-index: 2; }
+    .pg-rip.r { border-color: var(--paper); }
+    @keyframes rip { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+    .pg-log { list-style: none; margin: 10px 2px 0; padding: 0; min-height: 96px; font: 13px/1.85 var(--mono); color: var(--paper-2); }
+    .pg-log li:first-child { color: var(--paper); }
+    .pg-log li:first-child::before { content: '› '; color: var(--signal); }
+    .pg-log li:not(:first-child) { padding-left: 1.2em; opacity: .55; }
+    .gestures { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+    .gestures li { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+    .gestures b { font-weight: 600; }
+    .gestures span { color: var(--paper-2); }
+    .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+    .keys kbd { font: 600 12px var(--mono); padding: 6px 9px; border-radius: 7px; border: 1px solid var(--rule-2); border-bottom-width: 2px; background: var(--ink-3); color: var(--paper); }
+    .keys kbd.on { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+    @media (max-width: 960px) { .play { grid-template-columns: 1fr; } .gestures li { grid-template-columns: 130px 1fr; } }
+
+    /* phone share */
+    .share { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: center; }
+    .phone { width: 260px; margin: 0 auto; aspect-ratio: 9 / 19; border-radius: 38px; border: 10px solid #26292e; background: var(--ink); padding: 26px 18px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 10px; }
+    .phone .ph-top { display: flex; align-items: center; gap: 8px; font: 700 15px var(--display); }
+    .phone .ph-top svg { width: 22px; height: 22px; }
+    .phone .ph-card { border: 1px solid var(--rule); border-radius: 12px; background: var(--ink-2); padding: 14px; }
+    .phone .ph-l { font: 600 9.5px var(--mono); letter-spacing: .12em; color: var(--mute); }
+    .phone .ph-l.o { color: var(--signal); }
+    .phone .ph-v { font: 700 24px var(--mono); letter-spacing: .06em; margin: 2px 0 8px; }
+    .phone .ph-v.o { color: var(--signal); font-size: 18px; }
+    .phone .ph-dot { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--paper-2); margin-bottom: 8px; }
+    .phone .ph-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .phone .ph-btn { margin-top: auto; height: 40px; border-radius: 10px; background: var(--paper); color: var(--ink); font: 650 13px/40px var(--sans); text-align: center; }
+    .phone .ph-note { font: 10.5px var(--mono); color: var(--mute); text-align: center; }
+    .steps { counter-reset: st; margin: 0; padding: 0; list-style: none; }
+    .steps li { counter-increment: st; display: grid; grid-template-columns: 54px 1fr; gap: 6px; padding: 18px 0; border-top: 1px solid var(--rule); }
+    .steps li::before { content: '0' counter(st); font: 600 13px var(--mono); color: var(--signal); padding-top: 3px; }
+    .steps b { display: block; font-size: 17px; margin-bottom: 3px; }
+    .steps span { color: var(--paper-2); }
+    .callout { margin-top: 26px; padding: 16px 18px; border-left: 3px solid var(--signal); background: var(--ink-2); color: var(--paper-2); font-size: 15px; border-radius: 0 10px 10px 0; }
+    .callout b { color: var(--paper); }
+    @media (max-width: 900px) { .share { grid-template-columns: 1fr; gap: 40px; } }
+
+    /* how */
+    .how { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+    .how > div { padding: 24px 22px 26px; border-right: 1px solid var(--rule); }
+    .how > div:last-child { border-right: 0; }
+    .how h3 { font-size: 18px; margin: 12px 0 8px; }
+    .how p { margin: 0; color: var(--paper-2); font-size: 14.5px; }
+    .how code { font: 12.5px var(--mono); color: var(--paper); background: var(--ink-3); padding: 1px 5px; border-radius: 4px; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+    .facts div { border-top: 2px solid var(--paper); padding-top: 14px; }
+    .facts b { display: block; font: 700 18px var(--display); margin-bottom: 6px; }
+    .facts span { color: var(--paper-2); font-size: 14.5px; }
+    @media (max-width: 960px) { .how { grid-template-columns: 1fr 1fr; } .how > div:nth-child(2) { border-right: 0; } .how > div:nth-child(-n+2) { border-bottom: 1px solid var(--rule); } .facts { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .how { grid-template-columns: 1fr; } .how > div { border-right: 0; border-bottom: 1px solid var(--rule); } .how > div:last-child { border-bottom: 0; } }
+
+    /* downloads */
+    .dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .dl > div { border: 1px solid var(--rule); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; background: var(--ink-2); }
+    .dl h3 { font-size: 22px; }
+    .dl .meta { font: 12.5px var(--mono); color: var(--mute); }
+    .dl p { margin: 0; color: var(--paper-2); font-size: 14.5px; }
+    .dl .btn { align-self: flex-start; margin-top: auto; }
+    .dl .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+    .dl .row .btn { margin-top: 0; }
+    .hash { font: 11px/1.5 var(--mono); color: var(--mute); word-break: break-all; }
+    .soon { font: 12.5px var(--mono); color: var(--signal); }
+    @media (max-width: 960px) { .dl { grid-template-columns: 1fr; } }
+
+    /* open source */
+    .oss { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: start; }
+    .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .stat div { border-top: 2px solid var(--signal); padding-top: 12px; }
+    .stat b { display: block; font: 700 34px/1.1 var(--display); letter-spacing: -.02em; }
+    .stat span { font: 12.5px var(--mono); color: var(--mute); }
+    .oss ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+    .oss li a { display: flex; justify-content: space-between; gap: 12px; padding: 15px 2px; border-bottom: 1px solid var(--rule); text-decoration: none; }
+    .oss li a span { color: var(--mute); font: 13px var(--mono); }
+    .oss li a:hover b { color: var(--signal); }
+    .commit { margin-top: 22px; font: 12.5px var(--mono); color: var(--mute); }
+    @media (max-width: 900px) { .oss { grid-template-columns: 1fr; } .stat b { font-size: 28px; } }
+
+    /* faq */
+    .faq { border-top: 1px solid var(--rule); max-width: 880px; }
+    .faq details { border-bottom: 1px solid var(--rule); }
+    .faq summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font: 600 18px var(--display); position: relative; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; position: absolute; right: 6px; top: 16px; font: 400 26px var(--mono); color: var(--signal); }
+    .faq details[open] summary::after { content: '−'; }
+    .faq details p { margin: 0 0 22px; color: var(--paper-2); max-width: 760px; }
+
+    footer { padding: 40px 0 56px; color: var(--mute); font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; }
+    footer .brand { color: var(--paper); font-size: 16px; }
+    footer .brand svg { width: 24px; height: 24px; }
+    footer a { color: var(--paper-2); text-decoration: none; }
+    footer a:hover { color: var(--paper); }
+    footer .right { margin-left: auto; font-family: var(--mono); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Körpü — əsas səhifə">{{LOGO}}Körpü</a>
+    <nav>
+      <a class="opt" href="#telefon">Telefondan idarə</a>
+      <a class="opt" href="#nece">Necə işləyir</a>
+      <a class="opt" href="#acig">Açıq mənbə</a>
+      <a href="#yukle">Yüklə</a>
+      <a class="go" href="/qosul">Qoşul →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow"><b>Pulsuz</b> · açıq mənbə (MIT) · qeydiyyatsız · v{{VERSION}}</div>
+        <h1><span>Kompüterin telefonunda.</span><span>Telefonun kompüterində.</span></h1>
+        <p class="lede">Körpü uzaq masaüstüdür: kompüteri telefondan idarə edin, telefonun ekranını kompüterdə göstərin. Hesab açmırsınız, abunə ödəmirsiniz — kod və şifrə kifayətdir. Görüntü bizim serverdə dayanmır: birbaşa iki cihaz arasında, şifrələnmiş gedir.</p>
+        <div class="ctas">
+          <a class="btn primary" href="{{ZIP_URL}}">{{ICON_WIN}}<span>Windows üçün yüklə<small>ZIP · {{ZIP_SIZE}}</small></span></a>
+          <a class="btn" href="#android">{{ICON_ANDROID}}<span>Android tətbiqi<small>{{APK_SHORT}}</small></span></a>
+        </div>
+        <p class="req">Quraşdırmadan da olur: <a class="link" href="/qosul">brauzerdə qoşul</a> · <a class="link" href="/paylas">brauzerdən paylaş</a></p>
+      </div>
+
+      <svg class="diagram" viewBox="0 0 560 380" role="img" aria-label="Kompüter və telefon arasında birbaşa bağlantı; siqnal serveri yalnız əvvəldə iştirak edir">
+        <defs>
+          <path id="arc" d="M196 250 Q 308 120 420 250" />
+          <path id="arcBack" d="M420 250 Q 308 120 196 250" />
+        </defs>
+        <!-- signalling server: only the first hello -->
+        <g class="sig">
+          <rect x="248" y="22" width="120" height="40" rx="8" fill="none" stroke="#3a3f46" stroke-dasharray="4 4" />
+          <text class="lbl dim" x="308" y="46" text-anchor="middle">siqnal serveri</text>
+          <path d="M268 62 L 150 150 M348 62 L 452 128" stroke="#3a3f46" stroke-dasharray="3 5" fill="none" />
+        </g>
+        <text class="lbl dim" x="308" y="84" text-anchor="middle">yalnız ilk “salam”</text>
+        <!-- laptop -->
+        <rect x="24" y="158" width="168" height="108" rx="8" fill="#141619" stroke="#f1ede4" stroke-width="2" />
+        <rect x="36" y="170" width="144" height="84" rx="3" fill="#1b1e22" />
+        <rect x="46" y="182" width="64" height="40" rx="3" fill="#f1ede4" opacity=".9" />
+        <rect x="100" y="204" width="68" height="40" rx="3" fill="#c8c3b8" opacity=".55" />
+        <path d="M10 272 H 206 L 196 284 H 20 Z" fill="#f1ede4" />
+        <text class="lbl" x="108" y="312" text-anchor="middle">Windows</text>
+        <!-- phone -->
+        <rect x="424" y="128" width="96" height="176" rx="16" fill="#141619" stroke="#f1ede4" stroke-width="2" />
+        <rect x="434" y="146" width="76" height="140" rx="4" fill="#1b1e22" />
+        <rect x="442" y="156" width="60" height="34" rx="3" fill="#f1ede4" opacity=".9" />
+        <rect x="442" y="198" width="44" height="6" rx="3" fill="#c8c3b8" opacity=".6" />
+        <rect x="442" y="210" width="52" height="6" rx="3" fill="#c8c3b8" opacity=".6" />
+        <text class="lbl" x="472" y="330" text-anchor="middle">Android · brauzer</text>
+        <!-- the bridge -->
+        <use href="#arc" fill="none" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round" />
+        <path d="M188 256 H 428" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round" />
+        <path d="M252 214 V 256 M 308 186 V 256 M 364 214 V 256" stroke="#ff5a1f" stroke-width="2.5" stroke-linecap="round" />
+        <text class="lbl" x="308" y="284" text-anchor="middle">birbaşa · DTLS-SRTP</text>
+        <!-- packets: picture one way, touches the other -->
+        <g class="pkt">
+          <circle r="5" fill="#ff5a1f"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#arc" /></animateMotion></circle>
+          <circle r="5" fill="#ff5a1f"><animateMotion dur="1.6s" begin="-.53s" repeatCount="indefinite"><mpath href="#arc" /></animateMotion></circle>
+          <circle r="5" fill="#ff5a1f"><animateMotion dur="1.6s" begin="-1.06s" repeatCount="indefinite"><mpath href="#arc" /></animateMotion></circle>
+          <circle r="4" fill="#f1ede4"><animateMotion dur="2.3s" begin="-.4s" repeatCount="indefinite"><mpath href="#arcBack" /></animateMotion></circle>
+        </g>
+        <text class="lbl dim" x="308" y="356" text-anchor="middle">görüntü →    ← toxunuş, klaviatura</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="s" id="hansi">
+    <div class="wrap">
+      <div class="s-head">
+        <div class="num">01 / NƏ NƏYƏ</div>
+        <h2>Üç yol, bir protokol. Kim paylaşır, kim qoşulur — fərq etmir.</h2>
+      </div>
+      <div class="matrix">
+        <div class="mtx">
+          <h3>EKRANI PAYLAŞAN</h3>
+          <table>
+            <tr><th>Windows proqramı</th><td><span class="yes">tam idarə</span> — siçan, klaviatura, səs, fayl, UAC pəncərələri</td></tr>
+            <tr><th>Android tətbiqi</th><td><span class="yes">baxış</span> — telefonun ekranı canlı; idarə yoxdur</td></tr>
+            <tr><th>Brauzer · /paylas</th><td><span class="yes">baxış</span> — kompüterdə, heç nə quraşdırmadan</td></tr>
+          </table>
+        </div>
+        <div class="mtx">
+          <h3>QOŞULAN</h3>
+          <table>
+            <tr><th>Windows proqramı</th><td><span class="yes">bəli</span> — oyun rejimi, 144 FPS-ə qədər</td></tr>
+            <tr><th>Android tətbiqi</th><td><span class="yes">bəli</span> — toxunuş, touchpad, düymə paneli</td></tr>
+            <tr><th>Brauzer · /qosul</th><td><span class="yes">bəli</span> — kompüterdə və telefonda Chrome / Edge</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="telefon">
+    <div class="wrap">
+      <div class="s-head">
+        <div class="num">02 / TELEFONDAN İDARƏ</div>
+        <h2>Telefon əlinizdə siçan və klaviaturaya çevrilir.</h2>
+        <p>Aşağıdakı sahədə sınayın: jestlər real qoşulmadakı kimidir, yalnız ekran burada saxtadır. Kompüterdə siçanla sürükləyin, telefonda barmaqla.</p>
+      </div>
+      <div class="play">
+        <div>
+          <div class="pg-frame">
+            <div class="pg-bar">
+              <div class="seg" role="group" aria-label="Rejim">
+                <button type="button" data-pgmode="direct" aria-pressed="true">Birbaşa</button>
+                <button type="button" data-pgmode="pad" aria-pressed="false">Touchpad</button>
+              </div>
+              <span class="pg-hint" id="pgHint">kursor barmağın altına gəlir</span>
+            </div>
+            <div class="pg" id="pg" aria-label="Sınaq sahəsi">
+              <div class="win" data-t="Sənədlər" style="left:7%;top:10%;width:38%;height:46%"><i style="width:70%"></i><i style="width:55%"></i><i style="width:62%"></i></div>
+              <div class="win" data-t="Brauzer" style="left:38%;top:30%;width:52%;height:52%"><i style="width:80%"></i><i style="width:46%"></i><i style="width:66%"></i><i style="width:58%"></i></div>
+              <div class="task"></div>
+              <div class="pg-cur" id="pgCur"><svg viewBox="0 0 20 20"><path d="M2 2 L2 16 L6 12.2 L8.8 18 L11.4 16.8 L8.7 11.2 L14 11.2 Z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round" /></svg></div>
+            </div>
+            <ul class="pg-log" id="pgLog" aria-live="polite"><li>buraya toxunun</li></ul>
+          </div>
+        </div>
+        <div>
+          <ul class="gestures">
+            <li><b>Toxun</b><span>sol klik</span></li>
+            <li><b>Basıb saxla</b><span>sürükləmə: pəncərəni, faylı, mətni seç</span></li>
+            <li><b>İki barmaqla toxun</b><span>sağ klik</span></li>
+            <li><b>İki barmaqla sürüşdür</b><span>səhifəni yuxarı-aşağı sürüşdür</span></li>
+            <li><b>Çimdik</b><span>şəkli böyüt — kiçik yazıları oxumaq üçün; uzaq ekran dəyişmir</span></li>
+            <li><b>Touchpad rejimi</b><span>barmaq kursoru itələyir, noutbukdakı kimi; dəqiq iş üçün</span></li>
+            <li><b>Yaz</b><span>telefon klaviaturası; ə, ş, ğ, ı düzgün çıxır</span></li>
+          </ul>
+          <div class="keys" aria-label="Düymə paneli">
+            <kbd class="on">Ctrl</kbd><kbd>Alt</kbd><kbd>Shift</kbd><kbd>Win</kbd><kbd>Esc</kbd><kbd>Tab</kbd><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><kbd>Del</kbd><kbd>F5</kbd>
+          </div>
+          <p class="pg-hint" style="margin-top:12px">Ctrl, Alt, Shift, Win “yapışır”: Ctrl, sonra C — Ctrl+C. Win-ə iki dəfə toxunsanız Başlat menyusu açılır.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="paylas">
+    <div class="wrap">
+      <div class="share">
+        <div class="phone" aria-hidden="true">
+          <div class="ph-top">{{LOGO}}Körpü</div>
+          <div class="ph-card">
+            <div class="ph-l o">01 · EKRANI PAYLAŞ</div>
+            <div class="ph-dot" style="margin-top:8px">1 nəfər baxır</div>
+            <div class="ph-l">KOD</div>
+            <div class="ph-v">••• ••• •••</div>
+            <div class="ph-l">ŞİFRƏ</div>
+            <div class="ph-v o">••••••••••</div>
+          </div>
+          <div class="ph-note">hər paylaşımda yeni kod və şifrə</div>
+          <div class="ph-btn">Paylaşımı dayandır</div>
+        </div>
+        <div>
+          <div class="num">03 / TELEFONU PAYLAŞ</div>
+          <h2 style="font-size:clamp(30px,3.6vw,44px);line-height:1.08;margin:14px 0 26px">Telefonun ekranı — kompüterin böyük ekranında.</h2>
+          <ol class="steps">
+            <li><div><b>Android tətbiqində “Paylaşmağa başla”</b><span>Android öz pəncərəsində icazə istəyir — bu, sistemin qaydasıdır, Körpü onu keçə bilməz.</span></div></li>
+            <li><div><b>Kod və şifrəni deyin</b><span>və ya “Göndər” ilə istənilən mesajlaşma tətbiqində paylaşın. Hər dəfə yenisi yaranır.</span></div></li>
+            <li><div><b>Kompüterdə açın</b><span>Körpü proqramında və ya istənilən brauzerdə <a class="link" href="/qosul">korpu-remote.netlify.app/qosul</a>.</span></div></li>
+          </ol>
+          <div class="callout"><b>Niyə yalnız baxış?</b> Android tətbiqlərə ekranı göstərməyə icazə verir, amma başqa tətbiqlərin içinə toxunmağa yox — bunun üçün xüsusi əlçatanlıq xidməti lazımdır. Paylaşım gedərkən bildiriş daim görünür, istənilən an dayandırırsınız.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="nece">
+    <div class="wrap">
+      <div class="s-head">
+        <div class="num">04 / NECƏ İŞLƏYİR</div>
+        <h2>Görüntü serverdən keçmir. Şifrə şəbəkəyə getmir.</h2>
+        <p>Körpü-nün öz serveri yoxdur. Cihazlar bir-birini açıq ictimai siqnal serverləri vasitəsilə tapır, sonra birbaşa danışır.</p>
+      </div>
+      <div class="how">
+        <div><div class="num">1 · TAPMAQ</div><h3>Kod — ünvandır</h3><p>Qoşulan tərəf kodla <code>korpu-123456789</code> ünvanına “salam” göndərir. Yol: PeerJS, ehtiyat olaraq iki MQTT broker — orada mesajlar AES-GCM ilə şifrəlidir.</p></div>
+        <div><div class="num">2 · YOXLAMAQ</div><h3>Şifrə sübut olunur</h3><p>Hər iki tərəf şifrədən PBKDF2 ilə açar çıxarır və HMAC cavabı ilə sübut göstərir. Sübut bağlantının DTLS barmaq izinə bağlıdır — ortada dayanan server onu təkrar istifadə edə bilməz.</p></div>
+        <div><div class="num">3 · BİRLƏŞMƏK</div><h3>Birbaşa yol</h3><p>STUN ilə hər iki tərəfin xarici ünvanı tapılır və iki cihaz arasında birbaşa WebRTC kanalı açılır. Sınaqlarımızda bu, 1–2 saniyə çəkir.</p></div>
+        <div><div class="num">4 · AXIN</div><h3>Görüntü, səs, idarə</h3><p>H.264 aparat kodlaşdırması, sıfır bufer, DTLS-SRTP şifrələməsi. Siqnal serverləri bu mərhələdə artıq iştirak etmir.</p></div>
+      </div>
+      <div class="facts">
+        <div><b>Hesab yoxdur</b><span>Ad, e-poçt, telefon nömrəsi soruşmuruq. Kimin kimə qoşulduğunu saxlamırıq.</span></div>
+        <div><b>İzləyici yoxdur</b><span>Bu saytda analitika, reklam, cookie yoxdur. Ayarlar yalnız brauzerinizdə qalır.</span></div>
+        <div><b>Nəyi görürlər</b><span>İctimai siqnal serverləri IP ünvanını və təsadüfi ID-ni görür — ekranı, şifrəni yox.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="yukle">
+    <div class="wrap">
+      <div class="s-head">
+        <div class="num">05 / YÜKLƏ</div>
+        <h2>Pulsuzdur. Həmişə.</h2>
+        <p>Fayllar birbaşa GitHub buraxılışından gəlir: <a class="link" href="{{RELEASES_URL}}">bütün versiyalar və dəyişikliklər</a>.</p>
+      </div>
+      <div class="dl">
+        <div id="windows">
+          <h3>Windows</h3>
+          <div class="meta">Windows 10 / 11 · x64 · ZIP · {{ZIP_SIZE}} · v{{ZIP_VERSION}}</div>
+          <p>Tam imkanlar: paylaşmaq (idarə ilə), qoşulmaq, fayl, səs, oyun rejimi. Arxivi açın, <span class="mono">Korpu.exe</span>-ni işə salın — quraşdırma tələb olunmur.</p>
+          <p>Proqram rəqəmsal imzasızdır (sertifikat ildə yüzlərlə dollar). Smart App Control açıq olan kompüterlərdə Windows onu bloklaya bilər — onda brauzer variantı işləyir.</p>
+          {{ZIP_HASH}}
+          <a class="btn primary" href="{{ZIP_URL}}">{{ICON_WIN}}<span>ZIP-i yüklə<small>{{ZIP_SIZE}}</small></span></a>
+        </div>
+        <div id="android">
+          <h3>Android</h3>
+          <div class="meta">Android 8+ · APK · {{APK_META}}</div>
+          <p>Telefonun ekranını paylaşın və ya kompüterə qoşulub idarə edin. Google Play-də deyil: APK-nı yükləyin, Android “naməlum mənbə” icazəsi istəyəcək.</p>
+          {{APK_BLOCK}}
+        </div>
+        <div id="brauzer">
+          <h3>Brauzer</h3>
+          <div class="meta">Chrome · Edge · quraşdırmasız</div>
+          <p><b>Qoşul</b> — telefondan və ya başqa kompüterdən. Telefonda “Ana ekrana əlavə et” — tətbiq kimi açılır.</p>
+          <p><b>Paylaş</b> — kompüterin ekranını yalnız baxış üçün, qeydiyyatsız.</p>
+          <div class="row">
+            <a class="btn primary" href="/qosul"><span>Qoşul<small>/qosul</small></span></a>
+            <a class="btn" href="/paylas"><span>Paylaş<small>/paylas</small></span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="acig">
+    <div class="wrap">
+      <div class="s-head">
+        <div class="num">06 / AÇIQ MƏNBƏ</div>
+        <h2>Kodun hər sətri açıqdır. Oxuyun, yoxlayın, dəyişin.</h2>
+        <p>Uzaq giriş proqramına etibar etmək üçün onun nə etdiyini görmək lazımdır. Körpü MIT lisenziyası ilə paylanır: şəxsi və kommersiya istifadəsi pulsuzdur.</p>
+      </div>
+      <div class="oss">
+        <div>
+          <div class="stat">
+            <div><b>{{LOC}}</b><span>sətir kod</span></div>
+            <div><b>{{FILES}}</b><span>mənbə faylı</span></div>
+            <div><b>0</b><span>izləyici</span></div>
+          </div>
+          <p class="commit">JavaScript · Kotlin · C# · son dəyişiklik {{COMMIT_DATE}} · <a class="link" href="{{REPO_URL}}/commit/{{COMMIT}}">{{COMMIT}}</a></p>
+        </div>
+        <ul>
+          <li><a href="{{REPO_URL}}"><b>Mənbə kodu</b><span>GitHub ↗</span></a></li>
+          <li><a href="{{REPO_URL}}/blob/main/SECURITY.md"><b>Təhlükəsizlik modeli</b><span>SECURITY.md ↗</span></a></li>
+          <li><a href="{{REPO_URL}}/blob/main/CONTRIBUTING.md"><b>Töhfə vermək</b><span>CONTRIBUTING.md ↗</span></a></li>
+          <li><a href="{{REPO_URL}}/issues/new/choose"><b>Xəta bildir / təklif et</b><span>Issues ↗</span></a></li>
+          <li><a href="{{REPO_URL}}/blob/main/LICENSE"><b>Lisenziya</b><span>MIT ↗</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="sual">
+    <div class="wrap">
+      <div class="s-head">
+        <div class="num">07 / SUAL-CAVAB</div>
+        <h2>Tez-tez soruşulanlar</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Həqiqətən pulsuzdur? Bəs necə yaşayır?</summary><p>Bəli. Körpü-nün saxlamağa server xərci yoxdur: görüntü birbaşa cihazlar arasında gedir, sayt statikdir. Reklam, abunə, “pro versiya” yoxdur. Kod MIT lisenziyası ilə açıqdır.</p></details>
+        <details><summary>Telefonu kompüterdən idarə etmək olar?</summary><p>Hələ yox — telefon ekranını kompüterdə görmək olar, toxunmaq olmaz. Android buna yalnız xüsusi əlçatanlıq xidməti ilə icazə verir; bu, ayrıca və diqqətli iş tələb edir.</p></details>
+        <details><summary>iPhone və iPad?</summary><p>App Store tətbiqi yoxdur: onu yığmaq üçün Mac və ödənişli Apple hesabı lazımdır. iPhone brauzerində <span class="mono">/qosul</span> açmaq olar, amma orada hələ sınaqdan keçirilməyib.</p></details>
+        <details><summary>Kimsə kodu təxmin edib qoşula bilərmi?</summary><p>Kod tək başına heç nə açmır — şifrə də lazımdır, və o şəbəkəyə göndərilmir. Ardıcıl 5 yanlış şifrədən sonra yeni cəhdlər 30 saniyə bloklanır, hər dəfə iki qat artaraq 15 dəqiqəyə qədər. Windows proqramında hər qoşulmanı əl ilə təsdiqləmək də olar.</p></details>
+        <details><summary>Qoşulmur, “birbaşa bağlantı qurulmadı” yazır.</summary><p>Bəzi korporativ və mobil şəbəkələr cihazlar arasında birbaşa yolu bağlayır. Başqa şəbəkə (məsələn, telefonun Wi-Fi paylaşımı) ilə yoxlayın, və ya Parametrlərdə öz TURN serverinizi yazın.</p></details>
+        <details><summary>Windows proqramı açılmır, “bloklandı” deyir.</summary><p>Proqram rəqəmsal imzasız olduğu üçün Smart App Control onu bloklaya bilər. Bu ayarı söndürmək sizin qərarınızdır; söndürmək istəmirsinizsə, həmin kompüterdə brauzer variantından istifadə edin — <span class="mono">/qosul</span> və <span class="mono">/paylas</span>.</p></details>
+        <details><summary>Vaxt limiti, cihaz sayı məhdudiyyəti var?</summary><p>Yoxdur. Bir ekrana eyni anda bir neçə nəfər baxa bilər; paylaşan tərəf istənilən qoşulanı ayıra bilər.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/">{{LOGO}}Körpü</a>
+    <a href="/qosul">Qoşul</a>
+    <a href="/paylas">Paylaş</a>
+    <a href="/telimat">Təlimat</a>
+    <a href="{{REPO_URL}}">GitHub</a>
+    <span class="right">v{{VERSION}} · MIT · {{YEAR}}</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const top = document.getElementById('top');
+  const onScroll = () => top.classList.toggle('scrolled', window.scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ---- playground: the same gesture rules as the real viewer, on a pretend desktop ----
+  const pad = document.getElementById('pg');
+  if (!pad) return;
+  const cur = document.getElementById('pgCur'), log = document.getElementById('pgLog'), hint = document.getElementById('pgHint');
+  const modes = Array.from(document.querySelectorAll('[data-pgmode]'));
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const pos = { x: 0.55, y: 0.45 };
+  const pts = new Map();
+  let mode = 'direct', g = null;
+  const place = () => { cur.style.left = pos.x * 100 + '%'; cur.style.top = pos.y * 100 + '%'; };
+  const at = () => Math.round(pos.x * 1920) + '×' + Math.round(pos.y * 1080);
+  const say = (t) => {
+    const li = document.createElement('li'); li.textContent = t; log.prepend(li);
+    while (log.children.length > 4) log.lastChild.remove();
+  };
+  const ripple = (cls) => {
+    const r = document.createElement('i'); r.className = 'pg-rip' + (cls ? ' ' + cls : '');
+    r.style.left = cur.style.left; r.style.top = cur.style.top; pad.appendChild(r);
+    setTimeout(() => r.remove(), 500);
+  };
+  const norm = (e) => { const r = pad.getBoundingClientRect(); return { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height) }; };
+  const centroid = () => { let x = 0, y = 0; for (const p of pts.values()) { x += p.x; y += p.y; } return { x: x / pts.size, y: y / pts.size }; };
+
+  pad.addEventListener('contextmenu', (e) => e.preventDefault());
+  pad.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { pad.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) {
+      g = { k: 'one', t0: performance.now(), x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, drag: false };
+      const ev = { clientX: e.clientX, clientY: e.clientY };
+      g.hold = setTimeout(() => {
+        if (!g || g.k !== 'one' || g.moved) return;
+        g.drag = true;
+        if (mode === 'direct') Object.assign(pos, norm(ev));
+        place(); cur.classList.add('down'); say('basıb saxla → sürükləmə başladı ' + at());
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 420);
+    } else if (pts.size === 2) {
+      if (g) clearTimeout(g.hold);
+      const c = centroid();
+      g = { k: 'two', t0: performance.now(), sy: c.y, moved: false };
+    }
+  });
+  pad.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId) || !g) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (g.k === 'one') {
+      const dx = e.clientX - g.lx, dy = e.clientY - g.ly; g.lx = e.clientX; g.ly = e.clientY;
+      if (!g.moved && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) > 10) { g.moved = true; clearTimeout(g.hold); }
+      if (!g.moved && !g.drag) return;
+      if (mode === 'direct') Object.assign(pos, norm(e));
+      else { const r = pad.getBoundingClientRect(); pos.x = clamp(pos.x + (dx * 1.5) / r.width); pos.y = clamp(pos.y + (dy * 1.5) / r.height); }
+      place();
+    } else if (g.k === 'two' && !g.moved && Math.abs(centroid().y - g.sy) > 10) {
+      g.moved = true; say('iki barmaq → səhifə sürüşür');
+    }
+  });
+  const end = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    if (g && g.k === 'one') {
+      clearTimeout(g.hold);
+      if (g.drag) { cur.classList.remove('down'); say('burax → ' + at()); }
+      else if (!g.moved && performance.now() - g.t0 < 300) {
+        if (mode === 'direct') Object.assign(pos, norm(e));
+        place(); ripple(); say((e.button === 2 ? 'sağ klik ' : 'sol klik ') + at());
+      }
+    } else if (g && g.k === 'two' && !g.moved && !g.done && performance.now() - g.t0 < 300) {
+      g.done = true; ripple('r'); say('sağ klik ' + at());
+    }
+    pts.delete(e.pointerId);
+    if (!pts.size) g = null;
+  };
+  pad.addEventListener('pointerup', end);
+  pad.addEventListener('pointercancel', end);
+  for (const b of modes) {
+    b.addEventListener('click', () => {
+      mode = b.dataset.pgmode;
+      for (const x of modes) x.setAttribute('aria-pressed', String(x === b));
+      hint.textContent = mode === 'pad' ? 'barmaq kursoru itələyir' : 'kursor barmağın altına gəlir';
+      say(mode === 'pad' ? 'touchpad rejimi' : 'birbaşa rejim');
+    });
+  }
+  place();
+})();
+</script>
+</body>
+</html>

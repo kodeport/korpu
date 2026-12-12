@@ -21,7 +21,7 @@
     g.drawImage(big, 0, 0, size, size);
     if (badge) {
       const r = size * 0.22, cx = size - r - size * 0.02, cy = size - r - size * 0.02;
-      g.beginPath(); g.arc(cx, cy, r + Math.max(1, size * 0.06), 0, 7); g.fillStyle = '#0a0d13'; g.fill();
+      g.beginPath(); g.arc(cx, cy, r + Math.max(1, size * 0.06), 0, 7); g.fillStyle = '#0e0f11'; g.fill();
       g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = '#34d399'; g.fill();
     }
     return c;
@@ -32,7 +32,18 @@
     out.insertAdjacentHTML('beforeend', `<div>${path} ${canvas.width}px → ${res.status}</div>`);
     out.appendChild(canvas);
   }
-  for (const s of [16, 20, 24, 32, 40, 48, 64, 96, 128, 256, 512]) await save(`build/icons/icon-${s}.png`, await render(s));
+  for (const s of [16, 20, 24, 32, 40, 48, 64, 96, 128, 192, 256, 512]) await save(`build/icons/icon-${s}.png`, await render(s));
+  // full-bleed variants: the OS (Android adaptive icons, iOS home screen) applies its own mask
+  async function bleed(size) {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ff5a1f'; g.fillRect(0, 0, size, size);
+    const s = size * 0.72, o = (size - s) / 2;
+    g.drawImage(img, o, o, s, s);
+    return c;
+  }
+  await save('build/icons/icon-maskable-512.png', await bleed(512));
+  await save('build/icons/apple-touch-icon.png', await bleed(180));
   const tray = { '': 16, '@1.25x': 20, '@1.5x': 24, '@2x': 32 };
   for (const [suf, s] of Object.entries(tray)) {
     await save(`build/icons/tray${suf}.png`, await render(s));

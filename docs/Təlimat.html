@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Körpü — İstifadə təlimatı</title>
 <style>
-  :root { --bg:#0a0d13; --panel:#121822; --panel2:#171e2a; --line:#212a39; --text:#e8ecf4; --text2:#b3bccc; --muted:#7f8a9e; --accent:#5b8cff; --accent2:#7b5cff; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; }
+  :root { --bg:#0e0f11; --panel:#16181b; --panel2:#1b1e22; --line:#262a30; --text:#f1ede4; --text2:#bfbab0; --muted:#8d8a83; --accent:#ff5a1f; --accent2:#f04c14; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
   .wrap { max-width: 920px; margin: 0 auto; padding: 48px 28px 80px; }
@@ -14,7 +14,7 @@
   h1 { font: 700 34px/1.15 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 0; letter-spacing: -.015em; }
   .lead { color: var(--text2); font-size: 16.5px; margin: 14px 0 30px; max-width: 700px; }
   h2 { font: 650 22px "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 46px 0 14px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
-  h2 .n { width: 32px; height: 32px; border-radius: 10px; display: inline-grid; place-items: center; font-size: 15px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; flex: none; }
+  h2 .n { width: 32px; height: 32px; border-radius: 10px; display: inline-grid; place-items: center; font-size: 15px; background: var(--accent); color: #1a0c05; flex: none; }
   h3 { font-size: 16.5px; margin: 26px 0 8px; }
   p, li { color: var(--text2); }
   b, strong { color: var(--text); }
@@ -47,7 +47,7 @@
 <body>
 <div class="wrap">
   <header>
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#kg)"/><path d="M14 42 Q32 16 50 42" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M11 43.5h42" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M23 33.6v9.9M32 29v14.5M41 33.6v9.9" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".92"/></svg>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="#ff5a1f"/><path d="M14 42 Q32 16 50 42" fill="none" stroke="#0e0f11" stroke-width="5" stroke-linecap="round"/><path d="M11 43.5h42" stroke="#0e0f11" stroke-width="5" stroke-linecap="round"/><path d="M23 33.6v9.9M32 29v14.5M41 33.6v9.9" stroke="#0e0f11" stroke-width="3.2" stroke-linecap="round"/></svg>
     <h1>Körpü — istifadə təlimatı</h1>
   </header>
   <p class="lead">Körpü evdəki güclü masaüstü kompüterinizi işdəki notbukdan, aşağı gecikmə ilə idarə etməyiniz üçün hazırlanıb. <b>Paylaş</b> bölməsi sabit kod və şifrə göstərir, <b>Qoşul</b> bölməsi isə həmin kodla başqa kompüterə qoşulur. Vaxt limiti yoxdur — istədiyiniz an qoşulub ayrıla bilərsiniz.</p>
@@ -58,7 +58,7 @@
 
   <h2 id="fayllar"><span class="n">1</span>Fayllar</h2>
   <div class="grid">
-    <div class="card"><span class="file">Korpu-1.0.3-win-x64.zip</span><b>Masaüstü proqramı</b><span>Paylaşılan kompüterə quraşdırılır (notbuk və ya PC fərq etmir). Saytın <b>Yüklə</b> səhifəsindən də endirilir.</span></div>
+    <div class="card"><span class="file">Korpu-1.1.0-win-x64.zip</span><b>Masaüstü proqramı</b><span>Paylaşılan kompüterə quraşdırılır (notbuk və ya PC fərq etmir). Saytın <b>Yüklə</b> səhifəsindən də endirilir.</span></div>
     <div class="card"><span class="file">Korpu-Web-Viewer.html</span><b>Brauzer görüntüləyicisi</b><span>Saytın <b>Qoşul</b> səhifəsinin eynisi, tək fayl halında — internetdə sayt açılmasa, Edge/Chrome ilə açın.</span></div>
     <div class="card"><span class="file">Təlimat.html</span><b>Bu təlimat</b><span>ZIP-in içində də var (<code>Telimat.html</code>).</span></div>
   </div>
@@ -193,7 +193,7 @@
     <li><b>Silmə:</b> Parametrlər → Sistem → <b>Proqramı sil</b>, və ya Windows Parametrləri → Tətbiqlər → <b>Körpü</b>.</li>
   </ul>
 
-  <footer>Körpü 1.0.3 · Windows 10/11 (x64) · Brauzer görüntüləyicisi: Microsoft Edge və ya Google Chrome</footer>
+  <footer>Körpü 1.1.0 · Windows 10/11 (x64) · Brauzer görüntüləyicisi: Microsoft Edge və ya Google Chrome</footer>
 </div>
 </body>
 </html>

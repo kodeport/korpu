@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+*.p12
+*.jks
+*.keystore
+# copied from ../build/korpu-web-viewer.html by CI (npm run build:web)
+app/src/main/assets/web/

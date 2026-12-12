@@ -58,7 +58,7 @@ vi.setProductVersion(a, b, c, 0, 1033);
 const langs = vi.getAllLanguagesForStringValues();
 const lang = langs[0] || { lang: 1033, codepage: 1200 };
 vi.setStringValues(lang, {
-  ProductName: 'Körpü', FileDescription: 'Körpü — uzaq masaüstü', CompanyName: 'Körpü', LegalCopyright: `© ${new Date().getFullYear()} Körpü`,
+  ProductName: 'Körpü', FileDescription: 'Körpü — uzaq masaüstü', CompanyName: 'Körpü (açıq mənbə, MIT)', LegalCopyright: `© ${new Date().getFullYear()} kodeport və Körpü iştirakçıları · MIT`,
   OriginalFilename: 'Korpu.exe', InternalName: 'Korpu', FileVersion: version, ProductVersion: version,
 });
 vi.outputToResourceEntries(res.entries);
@@ -74,6 +74,7 @@ const zip = path.join(rel, `Korpu-${version}-win-x64.zip`);
 fs.rmSync(zip, { force: true });
 // ASCII name inside the ZIP: some unzip tools mangle non-ASCII entry names.
 if (fs.existsSync(P('docs', 'Təlimat.html'))) fs.copyFileSync(P('docs', 'Təlimat.html'), path.join(stage, 'Telimat.html'));
+fs.copyFileSync(P('LICENSE'), path.join(stage, 'LICENSE.txt'));
 // Spec-compliant entries ("/" separators); ZipFile.CreateFromDirectory on .NET Framework writes "\".
 const q = (s) => s.replace(/'/g, "''");
 const ps = [

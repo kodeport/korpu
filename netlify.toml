@@ -1,0 +1,7 @@
+# For a fork deployed through Netlify's Git integration. Security headers come from build/site/_headers.
+[build]
+  command = "node scripts/build-site.mjs"
+  publish = "build/site"
+
+[build.environment]
+  NODE_VERSION = "22"

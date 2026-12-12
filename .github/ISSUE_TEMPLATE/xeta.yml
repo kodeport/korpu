@@ -1,0 +1,43 @@
+name: Xəta · Bug
+description: Nəsə işləmir. Something does not work.
+labels: [xəta]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Təhlükəsizlik problemi tapmısınızsa, burada yazmayın — **Security → Report a vulnerability** istifadə edin.
+        Kodunuzu və şifrənizi heç vaxt issue-ya yazmayın.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Harada? · Where?
+      options:
+        - Windows proqramı
+        - Brauzer — qoşulma (/qosul)
+        - Brauzer — paylaşma (/paylas)
+        - Android tətbiqi
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versiya · Version
+      placeholder: "1.1.0"
+  - type: textarea
+    id: what
+    attributes:
+      label: Nə oldu, nə gözləyirdiniz? · What happened, what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Necə təkrarlamaq olar? · How to reproduce?
+      placeholder: |
+        1. …
+        2. …
+  - type: input
+    id: devices
+    attributes:
+      label: Cihazlar · Devices
+      placeholder: "Windows 11 → Android 14 (Chrome 131)"

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Korpu" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/signal</item>
+        <item name="colorOnPrimary">@color/ink</item>
+        <item name="colorSecondary">@color/paper</item>
+        <item name="colorOnSecondary">@color/ink</item>
+        <item name="colorSurface">@color/ink2</item>
+        <item name="colorOnSurface">@color/paper</item>
+        <item name="colorOutline">@color/line</item>
+        <item name="android:colorBackground">@color/ink</item>
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.Korpu.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+
+    <style name="Korpu.Label" parent="">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:letterSpacing">0.14</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="Korpu.Title" parent="">
+        <item name="android:textSize">21sp</item>
+        <item name="android:textColor">@color/paper</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Korpu.Body" parent="">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+    </style>
+</resources>
