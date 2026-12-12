@@ -1,0 +1,125 @@
+name: Build
+
+# Every push and pull request builds the website, the Android APK and the Windows ZIP.
+# A tag v* (or a manual run with a tag) also attaches the files to that GitHub release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Attach the build to this release tag (e.g. v1.1.0); empty = build only'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-site.mjs --repo "$GITHUB_REPOSITORY" --offline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: build/site
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bundle the web viewer into the app
+        run: |
+          node scripts/build-web.mjs
+          mkdir -p android/app/src/main/assets/web
+          cp build/korpu-web-viewer.html android/app/src/main/assets/web/qosul.html
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Signing key
+        env:
+          KS: ${{ secrets.KORPU_KEYSTORE_B64 }}
+          KORPU_KEYSTORE_PASSWORD: ${{ secrets.KORPU_KEYSTORE_PASSWORD }}
+          KORPU_KEY_ALIAS: ${{ secrets.KORPU_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/korpu.p12"
+            echo "KORPU_KEYSTORE=$RUNNER_TEMP/korpu.p12" >> "$GITHUB_ENV"
+            # The alias stored in the file wins: a PKCS#12 made outside Java may name its key differently.
+            found=$(keytool -list -keystore "$RUNNER_TEMP/korpu.p12" -storetype pkcs12 -storepass "$KORPU_KEYSTORE_PASSWORD" | awk -F, '/PrivateKeyEntry/ { print $1; exit }')
+            echo "KORPU_KEY_ALIAS=${found:-$KORPU_KEY_ALIAS}" >> "$GITHUB_ENV"
+            echo "signing with alias: ${found:-$KORPU_KEY_ALIAS}"
+          else
+            echo "::warning::KORPU_KEYSTORE_B64 secret is not set: this APK is signed with a throwaway debug key and cannot update a release build."
+          fi
+      - name: Build
+        env:
+          KORPU_KEYSTORE_PASSWORD: ${{ secrets.KORPU_KEYSTORE_PASSWORD }}
+        run: |
+          export KORPU_VERSION="$(node -p "require('./package.json').version")"
+          gradle -p android assembleRelease --no-daemon --stacktrace
+          cp android/app/build/outputs/apk/release/app-release.apk Korpu-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Korpu-android.apk
+
+  windows:
+    name: Windows ZIP
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run dist
+      - name: Stable file names
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          Copy-Item "release/Korpu-$v-win-x64.zip" Korpu-win-x64.zip
+          Copy-Item release/Korpu-Web-Viewer.html Korpu-Web-Viewer.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            Korpu-win-x64.zip
+            Korpu-Web-Viewer.html
+
+  release:
+    name: Attach to release
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{android,windows}'
+          merge-multiple: true
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Körpü ${TAG#v}" --notes "Avtomatik yığılmış buraxılış."
+          gh release upload "$TAG" Korpu-android.apk Korpu-win-x64.zip Korpu-Web-Viewer.html -R "$GITHUB_REPOSITORY" --clobber
